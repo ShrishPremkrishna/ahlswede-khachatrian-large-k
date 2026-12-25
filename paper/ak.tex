@@ -1,0 +1,690 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,hmargin=1.05in,vmargin=.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amssymb,tikz,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Ahlswede-Khachatrian conjecture on fractional matchings for large k},pdfauthor={Shrish Premkrishna}}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{conjecture}{Conjecture}
+\numberwithin{equation}{section}
+
+\renewcommand{\Pr}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\abs}[1]{|#1|}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\W}{\mathcal W}
+\newcommand{\F}{\mathcal F}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\kS}{\mathsf S}
+\newcommand{\kA}{\mathsf A}
+\newcommand{\kT}{\mathsf T}
+\newcommand{\kM}{\mathsf M}
+\newcommand{\kP}{\mathsf P}
+\newcommand{\kZ}{\mathsf Z}
+\DeclareMathOperator{\Var}{Var}
+\renewcommand{\labelenumi}{(\roman{enumi})}
+\newcommand{\step}[1]{\subsection*{#1}}
+
+\title[The Ahlswede--Khachatrian conjecture for large $k$]{The Ahlswede--Khachatrian conjecture on fractional matchings for large $k$}
+\author{Shrish Premkrishna}
+\date{December 25, 2026}
+\subjclass[2020]{Primary 05C65; Secondary 05D05, 05C70, 60C05, 68V20}
+\keywords{perfect fractional matching, cone dependence, nonnegative sums, weighted Bernoulli sums, computer-assisted proof, Lean}
+\thanks{Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International}.}
+
+\begin{document}
+\begin{abstract}
+How many $k$-element subsets of $\{1,\dots,n\}$ can a family have if it has no perfect fractional matching? Ahlswede and Khachatrian conjectured in 2003 that one of $k$ explicit families is always largest. We prove this for all sufficiently large $k$ and all $n>k$. The proof gives no bound for~$k$. Equivalently, we find the least number of nonnegative sums of $k$ among $n$ real numbers with nonnegative total. For $n\ge4k$ this is the conjecture of Manickam, Mikl\'os and Singhi, which Fan and Chen proved for all $k$. Between $2k$ and $4k$ the answer changes several times, and we also find all cases of equality there; those above $3k$ are from an earlier paper. Between $2k$ and $3k$ there are four extremal families. They are given by the number of points of a $k$-set in a fixed set of two, three or five points.
+
+The proof has two parts. One is a stability theorem. Except for $n$ close to $2k$, it treats all these families by one argument, and the definition of the families in the conjecture is exactly what this argument needs. The other part is an inequality for weighted sums of independent biased bits with coefficients of both signs. It is proved with a finite certificate. The theorems, including the certificate, have been formally verified in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Let $1\le k<n$, and let $\F$ be a family of $k$-element subsets of $[n]=\{1,\dots,n\}$. A \emph{perfect fractional matching} of $\F$ is a function $w\colon\F\to[0,\infty)$ such that $\sum_{E\ni i}w(E)=1$ for every $i\in[n]$. Let $c(n,k)$ be the largest size of a family without a perfect fractional matching.
+
+There is a natural list of candidates. For $1\le s\le k$ let
+\begin{equation}\label{eq:Hs}
+ n_s=\Bigl\lceil\frac{ns}k\Bigr\rceil-1,\qquad \cH_s=\Bigl\{E\in\tbinom{[n]}k:\ \abs{E\cap[n_s]}\ge s\Bigr\} .
+\end{equation}
+If $w$ were a perfect fractional matching of $\cH_s$, then the total weight on the points of $[n_s]$ would be $n_s$. But every member of $\cH_s$ has at least $s$ points there, and the sum of all $w(E)$ is $\frac nk$. So this weight would be at least $\frac{ns}k>n_s$. Hence $\cH_s$ has no perfect fractional matching.
+
+\begin{conjecture}[Ahlswede and Khachatrian {\cite[Conjecture~1]{AK}}]
+For all $1\le k<n$, $c(n,k)=\max_{1\le s\le k}\abs{\cH_s}$.
+\end{conjecture}
+
+In~\cite{AK} it is stated in the language of \emph{cone dependence}: a vector is cone independent of a set of vectors if it is not a linear combination of them with nonnegative coefficients. The question there is how many $0$-$1$ vectors of length $n$ with $k$ ones there can be if the vector $(1,\dots,1)$ is cone independent of them. This is the same question, because the coefficients of such a combination are a perfect fractional matching.
+
+\begin{theorem}\label{thm:main}
+There is a number $K$ such that $c(n,k)=\max_{1\le s\le k}\abs{\cH_s}$ for all $k\ge K$ and all $n>k$.
+\end{theorem}
+
+An article of Blinovsky~\cite{Blinovsky} from 2014 states a proof of the conjecture up to a finite number of cases. This would contain Theorem~\ref{thm:main}. We have not checked that article, and our proof does not use it. Large parts of Theorem~\ref{thm:main} are due to others, in particular the range $n\ge4k$, where Fan and Chen~\cite{FC} proved the conjecture for all~$k$. We describe this below. We give a proof for large $k$ and all~$n$, together with a complete formal verification. The proof gives no value for~$K$.
+
+\step{Nonnegative sums}
+For $x\in\R^n$ and $S\subseteq[n]$ let $x(S)=\sum_{i\in S}x_i$. Suppose that $x_1+\dots+x_n\ge0$. We say that a $k$-set $S$ \emph{wins} if $x(S)\ge0$, and that it \emph{loses} otherwise. Let $\W_k(x)$ be the family of all winning $k$-sets, and let $m(n,k)$ be the smallest size of $\W_k(x)$ for all such~$x$. A family has no perfect fractional matching if and only if it consists of losing sets for some $x$ with sum zero. This observation of Ruci\'nski, see~\cite{AHS,WL}, is proved in Section~\ref{sec:duality}. Hence
+\begin{equation}\label{eq:dual}
+ c(n,k)=\binom nk-m(n,k) .
+\end{equation}
+
+The examples are as follows. For $J\subseteq[n]$ with $j$ elements and $R\subseteq\{0,\dots,j\}$ let $\F(J,R)$ be the family of all $k$-sets $S$ with $\abs{S\cap J}\in R$. A pair $\tau=(j,R)$ is called a \emph{kind}, and $\F(J,R)$ is a family \emph{of kind}~$\tau$. We need the six kinds in Table~\ref{tab:kinds}. The last column contains the values of $n$ for which we call the kind \emph{admitted}. By Lemma~\ref{lem:occur} its families are then of the form $\W_k(x)$, and they are complements of families $\cH_s$ up to a permutation of~$[n]$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}cllll@{}}
+\toprule
+kind & $j$ & $R$ & number of members & admitted for\\
+\midrule
+$\kZ$ & 2 & $\{0\}$ & $\binom{n-2}k$ & $2k<n<3k$\\[2pt]
+$\kP$ & 5 & $\{3,4,5\}$ & $10\binom{n-5}{k-3}+5\binom{n-5}{k-4}+\binom{n-5}{k-5}$ & $2k<n<\frac52k$\\[2pt]
+$\kM$ & 5 & $\{0,1\}$ & $\binom{n-5}k+5\binom{n-5}{k-1}$ & $\frac52k<n<3k$\\[2pt]
+$\kT$ & 3 & $\{2,3\}$ & $3\binom{n-3}{k-2}+\binom{n-3}{k-3}$ & $2k<n<3k$\\[2pt]
+$\kA$ & 3 & $\{0\}$ & $\binom{n-3}k$ & $3k<n<4k$\\[2pt]
+$\kS$ & 1 & $\{1\}$ & $\binom{n-1}{k-1}$ & $3k\le n<4k$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The six kinds. A family of kind $\kS$ is called a \emph{star}.}
+\label{tab:kinds}
+\end{table}
+
+\begin{theorem}\label{thm:minimum}
+There is a number $K$ such that the following holds for all $k\ge K$ and all $n$ with $2k<n<4k$. If $\abs\tau$ denotes the number in Table~\ref{tab:kinds} for $n$ and~$k$, then
+\begin{equation}\label{eq:minimum}
+ m(n,k)=\begin{cases}
+ \min\{\abs\kZ,\abs\kP\}&\text{if }2k<n<\frac52k,\\
+ \abs\kT&\text{if }n=\frac52k,\\
+ \min\{\abs\kM,\abs\kT\}&\text{if }\frac52k<n<3k,\\
+ \abs\kS&\text{if }n=3k,\\
+ \min\{\abs\kA,\abs\kS\}&\text{if }3k<n<4k.
+ \end{cases}
+\end{equation}
+If $\W_k(x)$ has this size, then it is a family of a kind that is admitted for $n$ and~$k$. Conversely, every family of an admitted kind is $\W_k(x)$ for some $x\in\R^n$ with nonnegative sum.
+\end{theorem}
+
+The part with $n>3k$ is the main theorem of our earlier paper~\cite{P2}, which we use. For $n=3k$ the theorem holds for every $k\ge1$, and this is elementary (Section~\ref{sec:three}). So the new range is $2k<n<3k$, where only neighborhoods of the two ends were treated in~\cite{P1}. Here Theorem~\ref{thm:minimum} also gives the largest families without a perfect fractional matching. We state this only below $3k$, because the range above $3k$ belongs to~\cite{P2}.
+
+\begin{theorem}\label{thm:largest}
+There is a number $K$ such that for all $k\ge K$ and all $n$ with $2k<n<3k$ the following holds. Let $\F$ be a family of $k$-subsets of $[n]$ with $c(n,k)$ members. Then $\F$ has no perfect fractional matching if and only if it is the complement of a family of a kind that is admitted for $n$ and~$k$.
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=6.3cm,y=38cm,declare function={
+ fS(\x)=1/\x; fA(\x)=(1-1/\x)^3; fZ(\x)=(1-1/\x)^2; fT(\x)=3/\x^2-2/\x^3; fM(\x)=(1-1/\x)^4*(1+4/\x);
+ fP(\x)=10/\x^3*(1-1/\x)^2+5/\x^4*(1-1/\x)+1/\x^5;}]
+ \draw[->] (1.96,.24)--(4.12,.24) node[right] {$n/k$};
+ \draw[->] (1.96,.24)--(1.96,.374);
+ \foreach \t/\l in {2/2,2.5/\frac52,3/3,3.1479/{3.148},4/4} \draw (\t,.24)--++(0,-.0025) node[below,font=\footnotesize] {$\l$};
+ \draw[thin] (2.4125,.24)--++(0,-.0025) (2.53,.24)--++(0,-.0025);
+ \foreach \y/\l in {.25/\frac14,.3333/\frac13} \draw (1.96,\y)--++(-.012,0) node[left,font=\footnotesize] {$\l$};
+ \begin{scope}
+ \clip (1.96,.24) rectangle (4.05,.372);
+ \draw[densely dotted] plot[domain=2.4125:2.62,samples=20] (\x,{fZ(\x)});
+ \draw[densely dotted] plot[domain=2.3:2.4125,samples=20] (\x,{fP(\x)});
+ \draw[densely dotted] plot[domain=2.53:2.75,samples=20] (\x,{fM(\x)});
+ \draw[densely dotted] plot[domain=2.42:2.53,samples=20] (\x,{fT(\x)});
+ \draw[densely dotted] plot[domain=3:3.1479,samples=20] (\x,{fS(\x)});
+ \draw[densely dotted] plot[domain=3.1479:3.38,samples=20] (\x,{fA(\x)});
+ \draw[line width=1.6pt] plot[domain=2:2.4125,samples=40] (\x,{fZ(\x)});
+ \draw[line width=1.6pt] plot[domain=2.4125:2.5,samples=20] (\x,{fP(\x)});
+ \draw[line width=1.6pt] plot[domain=2.5:2.53,samples=10] (\x,{fM(\x)});
+ \draw[line width=1.6pt] plot[domain=2.53:3,samples=40] (\x,{fT(\x)});
+ \draw[line width=1.6pt] plot[domain=3:3.1479,samples=20] (\x,{fA(\x)});
+ \draw[line width=1.6pt] plot[domain=3.1479:4.05,samples=40] (\x,{fS(\x)});
+ \end{scope}
+ \draw[fill=white] (2.5,.31744) circle[radius=1.4pt] (2.5,.33696) circle[radius=1.4pt] (3,.25926) circle[radius=1.4pt] (3,.2963) circle[radius=1.4pt] (2,.25) circle[radius=1.4pt];
+ \fill (2.5,.352) circle[radius=1.8pt] (3,.33333) circle[radius=1.8pt];
+ \fill (2.4125,.3428) circle[radius=1.1pt] (2.53,.3452) circle[radius=1.1pt] (3.1479,.31767) circle[radius=1.1pt];
+ \node[font=\footnotesize] at (2.16,.305) {$\kZ$};
+ \node[font=\footnotesize] at (2.425,.3265) {$\kP$};
+ \node[font=\footnotesize] at (2.48,.3445) {$\kM$};
+ \node[font=\footnotesize] at (2.80,.310) {$\kT$};
+ \node[font=\footnotesize] at (3.10,.300) {$\kA$};
+ \node[font=\footnotesize] at (3.62,.289) {$\kS$};
+\end{tikzpicture}
+\caption{The least fraction of winning $k$-sets for large~$k$, as a function of $\frac nk$. The thick curves and the two full points are the values in Theorem~\ref{thm:minimum} in the limit. The dotted lines continue the fractions of the same kinds. At $n=2k$ (not shown) the value is $\frac12$, and for $\frac nk\ge4$ it is $\frac kn$.}
+\label{fig:curve}
+\end{figure}
+
+Figure~\ref{fig:curve} shows the limits of the fractions $m(n,k)/\binom nk$. If $\frac kn$ is close to $p$, then the fraction of the $k$-sets in a family of kind $\tau=(j,R)$ is close to
+\[
+ f_\tau(p)=\sum_{r\in R}\binom jrp^r(1-p)^{j-r} .
+\]
+Between $2k$ and $3k$ the optimal kind changes at $\frac52k$ and near two other points. The equation $f_\kP(p)=f_\kZ(p)$ has the solution $p=0.414508\dots$, that is, $\frac1p=2.412495\dots$, and $f_\kM(p)=f_\kT(p)$ has the solution $p=0.395263\dots$, that is, $\frac1p=2.529958\dots$. We use these digits only for orientation. At $\frac52k$ the value jumps. Take five equal numbers and let all others be equal, with sum zero. If the five are negative, a $k$-set wins just above this point if and only if it contains at most one of them, but at the point itself also if it contains two. If they are positive, it must contain three of them just below this point, but only two at the point itself. So at $n=\frac52k$ both examples with five points have more winning sets than nearby, and three equal positive numbers are best.
+
+\step{An inequality for independent bits}
+Let $B_1,\dots,B_m$ be independent with $\Pr(B_i=1)=p$ and $\Pr(B_i=0)=1-p$, and for $a\in\R^m$ let
+\[
+ X_a=\sum_{i=1}^ma_i(B_i-p) .
+\]
+The coefficients may have both signs. For $\frac13<p<\frac12$ we call the kinds $\kZ,\kT$ admitted at~$p$, and moreover $\kM$ if $p<\frac25$ and $\kP$ if $p>\frac25$. Let $g(p)$ be the smallest $f_\tau(p)$ for the admitted kinds, that is,
+\[
+ g(p)=\begin{cases}\min\{f_\kT(p),f_\kM(p)\}&\text{if }p<\frac25,\\ f_\kT(p)=\frac{44}{125}&\text{if }p=\frac25,\\ \min\{f_\kP(p),f_\kZ(p)\}&\text{if }p>\frac25.\end{cases}
+\]
+(Among the admitted kinds, the third one never has the smallest value.)
+
+\begin{theorem}\label{thm:bits}
+For every $\delta>0$ there is a $\gamma>0$ with the following property. Let $\frac13<p<\frac12$, let $a$ be any finite sequence of real numbers, and suppose that $\Pr(X_a\ge0)<g(p)+\gamma$. Then there are a kind $\tau=(j,R)$ that is admitted at $p$ and a set $J$ of $j$ indices such that the events $X_a\ge0$ and $\abs{\{i\in J:B_i=1\}}\in R$ differ with probability at most~$\delta$.
+\end{theorem}
+
+In particular,
+\begin{equation}\label{eq:bits}
+ \Pr(X_a\ge0)\ge g(p)\qquad\text{for all }\tfrac13<p<\tfrac12\text{ and all }a .
+\end{equation}
+Indeed, otherwise the theorem would give $\Pr(X_a\ge0)\ge f_\tau(p)-\delta\ge g(p)-\delta$ for every $\delta>0$. The number $\gamma$ depends only on $\delta$, not on $p$, $m$ or~$a$. This uniformity is essential near $p=\frac25$, where $g$ jumps. The proof contains a finite computation, whose certificate has been checked by the kernel of the proof assistant Lean~\cite{Lean}. This check is a part of the proof.
+
+\step{One stability theorem}
+The last ingredient passes from ``nearly'' to ``exactly''. Let $\tau=(j,R)$ be a kind. Call the numbers in $R$ \emph{winning} and the other numbers in $\{0,\dots,j\}$ \emph{losing}. For a winning $d$ and a losing $e$ let
+\[
+ \theta_d(e)=\frac{k-e}{n-j-k+d} .
+\]
+We say that $\tau$ satisfies \emph{condition}~(Q) for $n$ and $k$ if for every winning $d$ there are losing numbers $e,e'\le j-d$ with
+\begin{equation}\label{eq:Q}
+ \bigl(e=j-d\ \text{ or }\ e\ge\theta_d(e)\,(j-d)\bigr)\qquad\text{and}\qquad e'\le\theta_d(e')\,(j-d) .
+\end{equation}
+
+\begin{theorem}\label{thm:stability}
+For every $\varepsilon>0$ and every $j_0$ there are $\eta>0$ and $K$ such that the following holds for all $k\ge K$, all $n$ with $(2+\varepsilon)k\le n\le\frac k\varepsilon$, and all kinds $\tau=(j,R)$ with $j\le j_0$ that satisfy~\textup{(Q)}. Let $x\in\R^n$ have nonnegative sum, and let $\F$ be a family of kind~$\tau$. If $\abs{\W_k(x)}\le\abs\F$ and at most $\eta\binom nk$ members of $\F$ lose, then $\W_k(x)=\F$.
+\end{theorem}
+
+This applies to all kinds that we need, and also to the complements of the families $\cH_s$ of the conjecture with $n_s\le j_0$. The complement of $\cH_s$ consists of the $k$-sets with at most $s-1$ points in $[n_s]$. We will see in Lemma~\ref{lem:Q} that the kind ``at most $s-1$ of $j$ points'' satisfies~(Q), for $n\ge2k$ and $j<n-k$, if and only if $j+1\ge\frac{ns}k$. So $j$ has to be large enough. On the other hand, this family is $\W_k(x)$ for some $x$ with sum zero that has equal negative entries on $J$ and equal entries elsewhere only if $jk<ns$ (here we assume that some $k$-set has exactly $s$ points in~$J$). So $j$ must not be too large. If the number $n_s$ in~\eqref{eq:Hs} is smaller than $n-k$, it is the only integer $j<n-k$ with both properties. This explains the choice of $n_s$ in the conjecture.
+
+\step{What was known}
+Table~\ref{tab:known} lists the ranges in which the conjecture was known, or in which a proof has been stated, in the order of the dates. We have not checked the proofs in the recent preprints, and we use none of them except~\cite{P2}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lllp{6.6cm}@{}}
+\toprule
+date & range of $n$ & $k$ & source\\
+\midrule
+1987 & $k\mid n$; $n\ge n_0(k)$ & all & Bier and Manickam~\cite{BM}, as nonnegative sums; Ahlswede and Khachatrian~\cite{AK} 2003, with the conjecture\\
+2003 & all $n$ & $2$ & Ahlswede and Khachatrian~\cite[Section~6, Remark~1]{AK}\\
+2010 & $n=2k+1$; $n\le7$ & all & Alpern, Fokkink and Kikuta~\cite{AFK}\\
+2012 & $(n-k)\mid n$ & all & Leong, Dimakis and Ho~\cite{LDH}\\
+2012--2015 & $n\ge33k^2$, $\frac32k^3$, $8k^2$, $10^{46}k$ & all & Alon, Huang and Sudakov~\cite{AHS}, Frankl~\cite{Frankl}, Chowdhury, Sarkis and Shahriari~\cite{CSS}, Pokrovskiy~\cite{Pokrovskiy}\\
+2014 & $n=2k-1$ & all & Pelekis~\cite{Pelekis}\\
+2014 & all $n$ & $3$ to $7$ & Hartke and Stolee~\cite{HS}, by computer\\
+2014 & all $n$ & all & Blinovsky~\cite{Blinovsky}: the article states a proof up to a finite number of cases\\
+30 Nov 2026 & $n\ge4k$ & all & Fan and Chen~\cite{FC}\\
+5 Dec 2026 & $n\ge4k$ & all & Iarovikova, Kupavskii and Tian~\cite{IKT}\\
+6 Dec 2026 & $n\ge4k$; $n\le\frac43k$ & all & Wen and Lv~\cite{WL}\\
+ & $n\ge(4-\delta)k$ & large & Wen and Lv~\cite{WL}, for some $\delta>0$\\
+15 Dec 2026 & $n=3k+1$ & all & Panorias and Theodori~\cite{PT}, with a Lean proof, for $k\ge3$\\
+18 Dec 2026 & $n-k\le6$ & all & Jandhyala~\cite{Jandhyala}, partly by computer\\
+22 Dec 2026 & near $2k$ and near $3k$ & large & \cite{P1}, without explicit bounds for ``near''\\
+24 Dec 2026 & $n>\frac{10}3k$ & all & Liu~\cite{LiuMMS}\\
+24 Dec 2026 & $3k<n<4k$ & large & \cite{P2}\\
+ & all $n>k$ & large & Theorem~\ref{thm:main}\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Ranges in which the conjecture was known. By complements, see Lemma~\ref{lem:mirror}, each range for $(n,k)$ with $n\ge2k$ gives one for $(n,n-k)$, which we list only if the source has it.}
+\label{tab:known}
+\end{table}
+
+\emph{Large $n$.} For $n\ge4k$ the minimum $m(n,k)=\binom{n-1}{k-1}$ is the conjecture of Manickam, Mikl\'os and Singhi~\cite{MM,MS}. Its history is described in~\cite{FC,WL}. We know \cite{BM,MM,MS} only through these and other later papers. Fan and Chen~\cite{FC} proved it for all $k$ and showed that only stars attain the minimum. There is also a proof by Ai with a formalization in Lean~\cite{Ai}, which we have not built. To make Theorem~\ref{thm:main} and its formal proof independent of the literature, we include a proof for large~$k$ (Section~\ref{sec:four}). There it gives the following.
+
+\begin{theorem}[Fan and Chen {\cite[Theorem~1.1]{FC}}, for all~$k$]\label{thm:star}
+There is a number $K$ such that for all $k\ge K$ and all $n\ge4k$ we have $m(n,k)=\binom{n-1}{k-1}$, and if $\W_k(x)$ has this size, then it is a star.
+\end{theorem}
+
+The main step, from $n-k$ to $n$, is due to Manickam and Mikl\'os~\cite{MM}, see also Chowdhury's lemma in~\cite[Lemma~3]{HS}. Wen and Lv~\cite[Theorem~1.8]{WL} also explained the connection with the conjecture of Ahlswede and Khachatrian and proved it for $n\ge4k$ and for $n\ge4(n-k)$.
+
+\emph{Between $2k$ and $4k$.} Hartke and Stolee~\cite{HS} computed $m(n,k)$ for $k\le7$ and found that lists with two different values are optimal. For $3k<n<4k$ they conjectured the exact threshold between $\kA$ and $\kS$ for each~$k$. The conjecture that lists with two values are always optimal was formulated by Aydinian and Blinovsky~\cite{AB}, which we know through~\cite{Blinovsky}. Its equivalence with the conjecture of Ahlswede and Khachatrian is shown in~\cite[Section~1]{Blinovsky}. According to this article, one direction is already in~\cite{AB}: the conjecture of Ahlswede and Khachatrian implies the one on two values. For $n=3k+1$ and all $k\ge3$ Panorias and Theodori~\cite{PT} proved that the minimum is $\binom{n-3}k$, and gave a formal proof in Lean, which we have not built. For large $k$ the conjecture of Hartke and Stolee was proved in~\cite{P2}, and Liu's theorem~\cite{LiuMMS} gives the bound of the star for every $k$ and $n>\frac{10}3k$. For $2k\le n\le3k$ Iarovikova, Kupavskii and Tian~\cite[Theorem~5]{IKT} proved $m(n,k)\ge\frac12\binom{n-1}{k-1}$ and noted that the factor $\frac12$ is best possible because of $n=2k+1$. In~\cite{P1} we found the minimum and the cases of equality if $n$ is close enough to $2k$ or to $3k$. Apart from this and from~\cite{Blinovsky} we have not found a proof for a range of $n$ between $2k$ and $3k$ and large~$k$.
+
+\emph{The limit problem.} Cs\'oka~\cite[Section~3]{Csoka} introduced the problem of minimizing $\Pr(X_a\ge0)$, in an equivalent form, as the limit of the problem for $k$-sets. Cs\'oka conjectured in 2015 that the optimal sequences have one, two, three or five equal coefficients (Conjecture~3.7), and showed which of these is best for each~$p$ (Figure~2). For $\frac13<p<\frac12$ the function $g$ is the one in this figure, including the jump at~$\frac25$. So~\eqref{eq:bits} is a case of that conjecture. Conjecture~3.8 in~\cite{Csoka} says that the optimal $x$ in the finite problem has one, two, three or five equal entries, that all its other entries are equal, and that it is unique up to equivalence. Theorem~\ref{thm:minimum} is a case of this, except that we do not exclude that two kinds have the same number of members. For $\frac14\le p<\frac13$ the analogue of Theorem~\ref{thm:bits} is in~\cite{P2}, for $p\le\frac14$ it is due to Fan and Chen~\cite[Corollary~5.2]{FC}, and for $p\le\frac3{10}$ the inequality alone is due to Liu~\cite{LiuMMS}. For positive coefficients and $p\le\frac13$ a sharp bound was conjectured by Milojevi\'c and Sudakov~\cite{MSu} and proved by Liu~\cite{Liu}.
+
+\emph{Other names of the problem.} Let $h>0$, and let $y_1,\dots,y_n\ge0$ have the sum~$h$. For how many $k$-sets $S$ can we have $y(S)\ge1$? This is the problem of \emph{accumulation games} of Kikuta and Ruckle~\cite{AFK,Pelekis}, and also a problem on \emph{distributed storage}~\cite{LDH}. In both settings it is conjectured that $y$ can be taken with all nonzero entries equal. The largest $h$ that is not trivial is just below $\frac nk$, and by linear programming duality this case is our problem, see~\cite{AFHRRS,WL}. This is how the results of~\cite{AFK,LDH,Pelekis} enter Table~\ref{tab:known}. We know~\cite{AFK} through its abstract and through~\cite{Pelekis}. Recently Jandhyala~\cite{Jandhyala} proved the conjecture on accumulation games for all $h$ and $n-k\le6$, partly by computer. This contains the conjecture of Ahlswede and Khachatrian for these $n$ and~$k$. Alon, Frankl, Huang, R\"odl, Ruci\'nski and Sudakov~\cite{AFHRRS} study the largest families whose fractional matching number is smaller than a given number and their role for perfect matchings. The question for disjoint sets in place of fractional matchings is the Erd\H{o}s matching conjecture. Iarovikova, Koshelev, Kupavskii, Noskov, Shubin, Sokolov, Terekhov and Tian~\cite{IKKNSSTT} proved it for all large~$n$, and Ling~\cite{Ling} for all but finitely many parameters, with a version for several families.
+
+\section{Outline of the proof}\label{sec:outline}
+
+Section~\ref{sec:duality} contains the duality, the examples, and the passage from $k$ to $n-k$. After this, Theorem~\ref{thm:main} follows from the values of $m(n,k)$ for $n\ge2k$.
+
+\emph{From $k$-sets to bits.} Let $p=\frac kn$, and let $x$ have the sum zero. By~\cite[Proposition~5.2]{P2} a random $k$-set behaves like the set of successes in $n$ independent trials with probability $p$, if the numbers $x_i$ are shifted by a suitable number. This comparison is uniform in~$x$. So by Theorem~\ref{thm:bits} the fraction of winning sets is at least $g(p)-o(1)$. If it is at most $m(n,k)/\binom nk$, then $\W_k(x)$ is close to a family of an admitted kind.
+
+\emph{From nearly to exactly.} Suppose that $\W_k(x)$ is close to $\F(J,R)$ and not larger. Suppose that $D\subseteq J$ has a winning size, but $D\cup S$ loses for a few sets $S$ outside~$J$. For each such $S$ the points outside $S$ have a large sum. Condition~(Q) provides a set $E\subseteq J$ of losing size such that $E\cup T$ wins for a positive fraction of all sets $T$ that are disjoint from $S$ and $J$. So every loss forces many wins. Since $\W_k(x)$ is not larger than $\F(J,R)$, there are not many more wins of this kind than losses. But two small families cannot contain a positive fraction of the disjoint pairs $(S,T)$ in this way. This is a contradiction. The argument is given in Section~\ref{sec:stability}, and it needs no information on the numbers~$x_i$. It fails for $\frac nk\to2$, where disjoint pairs are nearly complementary pairs, and we treat this case separately.
+
+\emph{The inequality for bits.} Near the four families it is proved by an argument with two disjoint copies of the bits (Section~\ref{sec:zone}), in a version that covers all kinds at once. Away from them it is proved by a finite computation (Section~\ref{sec:certificate}). We reveal the largest coefficients one by one, and for the sum of the others we use tables of lower bounds. A new point is an induction on the number of coefficients: for the rest we may already use~\eqref{eq:bits}.
+
+\section{Duality and examples}\label{sec:duality}
+
+Let always $1\le k<n$. For $x\in\R^n$ let $\bar x_i=x_i-\frac1n\sum_lx_l$. If $x$ has nonnegative sum, then $\bar x\le x$, so $\W_k(\bar x)\subseteq\W_k(x)$. So $m(n,k)$ is also the minimum over all $x$ with sum zero.
+
+\begin{lemma}\label{lem:dual}
+A family $\F$ of $k$-subsets of $[n]$ has no perfect fractional matching if and only if there is an $x\in\R^n$ with sum zero and $x(E)<0$ for all $E\in\F$.
+\end{lemma}
+
+\begin{proof}
+If $w$ is a perfect fractional matching and $x$ has the sum zero, then the sum of $w(E)x(E)$ over all $E\in\F$ is $\sum_ix_i=0$. Since $w\ne0$, not all $x(E)$ are negative. Conversely, suppose that there is no perfect fractional matching. Then the point $\frac kn\one$ is not in the convex hull of the vectors $\one_E$ with $E\in\F$, since otherwise the coefficients, multiplied by $\frac nk$, would be a perfect fractional matching. So there is a $y\in\R^n$ with $y(E)<\frac kn\sum_iy_i$ for all $E\in\F$. For $x=\bar y$ this says $x(E)<0$.
+\end{proof}
+
+This proves~\eqref{eq:dual}. Next we consider the families $\cH_s$. The number $n_s$ is characterized by
+\begin{equation}\label{eq:ns}
+ n_sk<ns\le(n_s+1)k ,
+\end{equation}
+that is, it is the largest integer $j$ with $jk<ns$. We have $n_s\ge1$. For $0\le r<k$ let $\ell_r$ be the smallest integer $j$ with $jk>nr$.
+
+\begin{lemma}\label{lem:occur}
+\begin{enumerate}
+\item The complement of $\cH_s$ is $\W_k(x)$ for some $x\in\R^n$ with sum zero.
+\item The complement of $\cH_s$ is the family of all $k$-sets with at most $s-1$ points in~$[n_s]$. For $s=k-r$ it is also the family of all $k$-sets with more than $r$ points in $[n]\setminus[n_s]$, which has $\ell_r$ elements.
+\item If a kind is admitted for $n$ and $k$ in Table~\ref{tab:kinds}, then each of its families is, up to a permutation of $[n]$, the complement of some~$\cH_s$. This also holds for stars and all $n>k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $x_i=-(n-n_s)$ for $i\le n_s$ and $x_i=n_s$ for $i>n_s$. If $E$ has $t$ points in $[n_s]$, then $x(E)=n_sk-tn$. For $t\ge s$ this is negative by~\eqref{eq:ns}. For $t\le s-1$ it is at least $ns-k-(s-1)n=n-k>0$.
+
+(ii) The first part is clear. A $k$-set has at most $s-1$ points in $[n_s]$ if and only if it has at least $k-s+1=r+1$ points outside. For $j=n-i$ we have $ik<ns$ if and only if $jk>nr$. So $n-n_s=\ell_r$.
+
+(iii) By~\eqref{eq:ns} we have $n_1=2$ if $2k<n\le3k$, $n_1=3$ if $3k<n\le4k$, and $n_2=5$ if $5k<2n\le6k$. This gives the kinds $\kZ$, $\kA$ and~$\kM$. Moreover, $\ell_0=1$ for all $n$, $\ell_1=3$ if $2k\le n<3k$, and $\ell_2=5$ if $4k\le2n<5k$. This gives $\kS$, $\kT$ and~$\kP$.
+\end{proof}
+
+So $m(n,k)\le\binom nk-\abs{\cH_s}$ for all~$s$, and the conjecture says that for some $s$ equality holds. In particular, we have the following.
+\begin{equation}\label{eq:enough}
+\begin{aligned}
+ &\text{If $m(n,k)$ is the size of a star or of a family of an admitted kind,}\\
+ &\text{then the conjecture holds for $n$ and~$k$.}
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{lem:mirror}
+Let $k'=n-k\le k$. If the conjecture holds for $n$ and $k'$, then it holds for $n$ and~$k$.
+\end{lemma}
+
+\begin{proof}
+If $x$ has the sum zero, then $x(E)<0$ if and only if $(-x)([n]\setminus E)<0$. So by Lemma~\ref{lem:dual} the complements of the members of a family $\F$ form a family without a perfect fractional matching if and only if $\F$ has this property. Hence $c(n,k)=c(n,k')$. Let $1\le s'\le k'$, and let $a$ be the number $n_{s'}$ for $n$ and~$k'$, so that $ak'<ns'\le(a+1)k'$. The complements $E$ of the members $E'$ of $\cH_{s'}$ satisfy $\abs{E\setminus[a]}=k-a+\abs{E'\cap[a]}$. So they are the $k$-sets with at least $s=k-a+s'$ points in a set of $n-a$ points. We claim that this is $\cH_s$ for $n$ and~$k$, up to a permutation. We have $(n-a)k<ns$, since this is $ak'<ns'$. We have $(n-a+1)k\ge ns$, since this is $ak'\ge ns'-k$, and $k\ge k'$. So $n-a=n_s$ by~\eqref{eq:ns}. Finally, $a+1\ge\frac{ns'}{k'}\ge2s'$ gives $a\ge s'$ and $s\le k$, and $a-s'<\frac{s'k}{k'}\le k$ gives $s\ge1$. So the maximum of the $\abs{\cH_s}$ for $n$ and $k$ is at least the one for $n$ and~$k'$, which is $c(n,k')=c(n,k)$.
+\end{proof}
+
+\section{Stability}\label{sec:stability}
+
+\step{Condition (Q)}
+
+\begin{lemma}\label{lem:Q}
+Let $k\ge5$ and $n\ge2k$.
+\begin{enumerate}
+\item Let $1\le s\le k$ and $s-1\le j<n-k$. The kind $(j,\{0,\dots,s-1\})$ satisfies~\textup{(Q)} if and only if $ns\le(j+1)k$. In particular, it does so for $j=n_s$ if $n_s<n-k$.
+\item $\kZ$ and $\kM$ satisfy \textup{(Q)} for $n\le3k$, and $\kA$ satisfies it for $n\le4k$, if $n-k>5$.
+\item $\kS$, $\kT$ and $\kP$ satisfy \textup{(Q)} if $n-k\ge5$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $ns\le(j+1)k$ and $d\le s-1$. Then $j-d\ge\frac{ns}k-1-(s-1)\ge s$. So $e=j-d$ is losing. For the second half of~\eqref{eq:Q} let $e'=s$. The inequality $s(n-j-k+d)\le(k-s)(j-d)$ is equivalent to $ns\le k(j-d+s)$. This holds, since $j-d+s\ge j+1$. Conversely, suppose that the kind satisfies~(Q), and take $e'$ from the second half of~\eqref{eq:Q} for $d=s-1$. This half says that $e'(n-k)\le k(j-d)$. Since $e'\ge s$, we get $s(n-k)\le k(j-s+1)$, that is, $ns\le(j+1)k$. For (ii) take $(s,j)=(1,2)$, $(2,5)$ and $(1,3)$ in~(i). (iii) If $d$ is winning, then $j-d$ and $0$ are losing. So we can take $e=j-d$ and $e'=0$.
+\end{proof}
+
+\step{Two facts on random sets}
+Let $\Omega$ be a set of $N$ elements. A \emph{random disjoint pair} of sizes $a$ and $b$ is a pair $(S,T)$ of disjoint subsets of $\Omega$ with $\abs S=a$ and $\abs T=b$, chosen uniformly.
+
+\begin{lemma}\label{lem:pairs}
+For $0<t<\frac12$ and $\varepsilon>0$ there is an integer $L\ge1$ such that the following holds. Let $N\ge\varepsilon^{-2}$ and $a,b\le(t-\varepsilon)N$. Let $\mathcal U$ be a family of $a$-subsets of $\Omega$ and $\mathcal V$ a family of $b$-subsets, with densities $u$ and $v$ among all sets of these sizes. For a random disjoint pair
+\[
+ \bigl(\tfrac12\Pr(S\in\mathcal U,\,T\in\mathcal V)\bigr)^{2L}\le u^L\,v^{L+1} .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\mu$ be the law of a random subset $B$ of $\Omega$ that contains each point independently with probability~$t$. For $\abs r\le1$ let $T_r$ be the following operator on functions of~$B$: it is the tensor product over the points of $\Omega$ of the operators that multiply the constant functions by $1$ and the functions of mean zero by~$r$. We have $T_rT_{r'}=T_{rr'}$, and $T_r$ is symmetric with respect to~$\mu$. For $r_0=-\frac t{1-t}$, $T_{r_0}f(B)$ is the mean of $f(B')$, where $B'$ is a random subset of $\Omega\setminus B$ that contains each point of $\Omega\setminus B$ with probability $\frac t{1-t}$. Then $B'$ also has the law~$\mu$, and $B,B'$ are disjoint.
+
+\emph{Fourth moments.} If $2r^2\le t(1-t)$, then $\E(T_rf)^4\le(\E f^2)^2$ for all~$f$. We prove this by induction on $N$. For one point $i$ let $\phi=(\one_{i\in B}-t)/\sqrt{\nu}$ with $\nu=t(1-t)$. Write $f=\alpha+\phi\beta$, where $\alpha,\beta$ do not depend on~$i$, and let $\alpha',\beta'$ be their images under $T_r$ for the other points. Then $T_rf=\alpha'+r\phi\beta'$. We have $(\E\phi^3)^2=\frac{1-4\nu}\nu$ and $\E\phi^4=\frac1\nu-3$, and $4r^3\E\phi^3\,\alpha'\beta'^3\le2r^2\alpha'^2\beta'^2+2r^4(\E\phi^3)^2\beta'^4$. So
+\[
+ \E(T_rf)^4\le\E\Bigl(\alpha'^4+8r^2\alpha'^2\beta'^2+\frac{3r^4}\nu\beta'^4\Bigr)\le\E\alpha'^4+2\bigl(\E\alpha'^4\,\E\beta'^4\bigr)^{1/2}+\E\beta'^4 ,
+\]
+since $r^2\le\frac\nu2\le\frac18$. By induction this is at most $(\E\alpha^2+\E\beta^2)^2=(\E f^2)^2$.
+
+\emph{Small functions.} Let $0\le g\le1$. We claim that for every $r$ with $\abs r<1$ there is an $L$, depending only on $r$ and~$t$, with
+\begin{equation}\label{eq:small}
+ \bigl(\E(T_rg)^2\bigr)^L\le(\E g)^{L+1} .
+\end{equation}
+If $2r^2\le t(1-t)$, let $h=T_rg$. By H\"older's inequality and the first step, $\E h^2=\E g\,T_rh\le(\E g^{4/3})^{3/4}(\E(T_rh)^4)^{1/4}\le(\E g)^{3/4}(\E h^2)^{1/2}$. So~\eqref{eq:small} holds with $L=2$. In general, $\E(T_rg)^2=\E g\,T_{r^2}g\le(\E g)^{1/2}(\E(T_{r^2}g)^2)^{1/2}$. So if~\eqref{eq:small} holds for $r^2$ with $L$, then it holds for $r$ with $2L$. After finitely many steps we reach the first case. For $0\le f\le1$ the inequality of Cauchy and Schwarz gives
+\begin{equation}\label{eq:corr}
+ (\E f\,T_rg)^{2L}\le(\E f)^L\,(\E g)^{L+1} .
+\end{equation}
+
+\emph{From $\mu$ to fixed sizes.} Let $f(B)$ be the fraction of the $a$-subsets of $B$ that are in $\mathcal U$ if $\abs B\ge a$, and $0$ otherwise. Define $g$ in the same way with $b$ and~$\mathcal V$. Then $\E f\le u$ and $\E g\le v$. Let $B,B'$ be as above for $r_0$. The size of $B$ has mean $tN$ and variance at most $\frac N4$. So by Chebyshev's inequality $\abs B<a$ has probability at most $\frac1{4\varepsilon^2N}\le\frac14$, and the same holds for $\abs{B'}<b$. If $\abs B\ge a$ and $\abs{B'}\ge b$, let $S$ be a random $a$-subset of $B$ and $T$ a random $b$-subset of~$B'$. By symmetry $(S,T)$ is then a uniformly random disjoint pair. So $\E f\,T_{r_0}g\ge\frac12\Pr(S\in\mathcal U,T\in\mathcal V)$, and the lemma follows from~\eqref{eq:corr}.
+\end{proof}
+
+\begin{lemma}\label{lem:reach}
+For every $\varepsilon\in(0,\frac12]$ there is an $h>0$ such that the following holds. Let $N\ge2$, $\varepsilon N\le a\le(1-\varepsilon)N$ and $y\in\R^\Omega$. For a uniformly random $a$-subset $S$ of $\Omega$, let $\sigma^2$ be the variance of $y(S)$. Then $y(S)\ge\E\,y(S)$ with probability at least~$h$. If $\frac N4\le a\le\frac{3N}4$, then also $y(S)\le\E\,y(S)-h\sigma$ with probability at least~$h$.
+\end{lemma}
+
+\begin{proof}
+We may assume that $\E\,y(S)=0$ and $\sigma=1$, since $\sigma=0$ is trivial. We have $\E\,y(S)^4\le C$ with $C$ depending only on~$\varepsilon$. This is \cite[Lemma~6.2]{P2}, which is stated for $\varepsilon=\frac15$, and the proof is the same for every~$\varepsilon$. We may assume $C\ge4$. For all real $z$ the number $(Cz+z^2-\frac{z^4}{2C})/(3C^2)$ is at most $1$, and it is not positive for $z\le0$. So $y(S)>0$ has probability at least $\frac1{6C^2}$. This proves the first claim. For the second one note that $\E\abs{y(S)}\ge(\E y(S)^2)^{3/2}(\E y(S)^4)^{-1/2}\ge C^{-1/2}$. So the negative part $Y$ of $y(S)$ has mean at least $\frac12C^{-1/2}$ and $\E Y^2\le1$. By the inequality of Paley and Zygmund, $Y\ge\frac14C^{-1/2}$ has probability at least $\frac1{16C}$.
+\end{proof}
+
+\step{Proof of Theorem~\ref{thm:stability}}
+We may assume that $\varepsilon\le\frac12$. In this proof $C_1,C_2,\dots$ and $h$ are positive constants that depend only on $\varepsilon$ and $j_0$, and $k$ is sufficiently large in terms of $\varepsilon$ and~$j_0$. Let $\F=\F(J,R)$, $\Omega=[n]\setminus J$ and $N=n-j$.
+
+For $D\subseteq J$ with $\abs D\in R$ let $\mathcal U_D$ be the family of all $(k-\abs D)$-subsets $S$ of $\Omega$ for which $D\cup S$ loses, and let $u_D$ be its density among all sets of this size. For $E\subseteq J$ with $\abs E\notin R$ let $\mathcal V_E$ be the family of all $(k-\abs E)$-subsets $T$ of $\Omega$ for which $E\cup T$ wins, and let $v_E$ be its density. Since $\abs{\W_k(x)}\le\abs\F$,
+\begin{equation}\label{eq:count}
+ \sum_{E}v_E\binom N{k-\abs E}\le\sum_Du_D\binom N{k-\abs D} .
+\end{equation}
+Let $D$ be a set for which $u=u_D$ is largest. If $u=0$, then all $v_E$ are zero by~\eqref{eq:count}, and $\W_k(x)=\F$. Suppose that $u>0$. All binomial coefficients in~\eqref{eq:count} and $\binom nk$ agree up to constant factors. So $u\le C_1\eta$, and $v_E\le C_2u$ for all~$E$.
+
+\emph{The choice of $E$.} Let $L=J\setminus D$, $d=\abs D$ and $\theta(e)=\theta_d(e)$. For large $k$ we have $0<\theta(e)\le1$, since $n\ge(2+\varepsilon)k$. We claim that there is a set $E\subseteq L$ of losing size with
+\begin{equation}\label{eq:E}
+ x(E)\ge\theta(\abs E)\,x(L) .
+\end{equation}
+Let $x(L)\ge0$, and take $e$ from~\eqref{eq:Q}. If $e=j-d$, take $E=L$. Otherwise let $E$ consist of the $e$ largest numbers in~$L$. Then $x(E)\ge\frac e{j-d}x(L)\ge\theta(e)x(L)$. If $x(L)<0$, take the $e'$ largest numbers in~$L$. Then $x(E)\ge\frac{e'}{j-d}x(L)\ge\theta(e')x(L)$, because $\frac{e'}{j-d}\le\theta(e')$.
+
+\emph{Losses force wins.} Let $S\in\mathcal U_D$, so that $x(S)<-x(D)$. As $x$ has nonnegative sum,
+\[
+ x(\Omega\setminus S)\ge-x(J)-x(S)>-x(J)+x(D)=-x(L) .
+\]
+Let $T$ be a random $(k-\abs E)$-subset of $\Omega\setminus S$. This set has $n-j-k+d$ elements, so the mean of $x(T)$ is $\theta(\abs E)\,x(\Omega\setminus S)$. By~\eqref{eq:E} the mean of $x(E)+x(T)$ is positive. The numbers $\theta(e)$ are in a compact part of $(0,1)$. So by Lemma~\ref{lem:reach}, $T\in\mathcal V_E$ with probability at least~$h$. For a random disjoint pair $(S,T)$ in $\Omega$ of sizes $k-d$ and $k-\abs E$ this gives
+\[
+ \Pr(S\in\mathcal U_D,\ T\in\mathcal V_E)\ge hu .
+\]
+Both sizes are at most $k\le\frac n{2+\varepsilon}$. So Lemma~\ref{lem:pairs} applies with some $t<\frac12$, and with $v_E\le C_2u$ it gives $(\frac h2u)^{2L}\le C_2^{L+1}u^{2L+1}$. (Here $L$ is the number from the lemma.) So $u\ge C_3$. For small $\eta$ this contradicts $u\le C_1\eta$. \qed
+
+The proof uses nothing about the sizes of the numbers $x_i$. For $\frac nk\to2$ Lemma~\ref{lem:pairs} is not available, and we need a different argument for~$\kZ$.
+
+\begin{proposition}\label{prop:two}
+There are $\varepsilon>0$, $\eta>0$ and $K$ such that the following holds for all $k\ge K$ and $2k<n\le(2+\varepsilon)k$. Let $x\in\R^n$ have sum zero, and let $\F$ be a family of kind~$\kZ$. If $\abs{\W_k(x)}\le\abs\F$ and $\W_k(x)$ and $\F$ differ in at most $\eta\binom nk$ sets, then $\W_k(x)=\F$.
+\end{proposition}
+
+\begin{proof}
+Let $\F$ consist of the $k$-sets that avoid $1$ and~$2$, let $\Omega=[n]\setminus\{1,2\}$, $N=n-2$ and $H=x(\Omega)=-x_1-x_2$. Let $u$ be the fraction of the $k$-subsets of $\Omega$ that lose. For $i=1,2$ let $v_i$ be the fraction of the $(k-1)$-subsets $T$ of $\Omega$ for which $\{i\}\cup T$ wins. Then $u,v_1,v_2\le16\eta$ for large~$k$. We take $h$ from Lemma~\ref{lem:reach} for $\varepsilon=\frac14$ there, and we let $\eta$ be so small that $u,v_1,v_2<h$. Let $\sigma^2$ be the variance of $x(S)$ for a random $k$-subset $S$ of~$\Omega$.
+
+With probability at least $h$ we have $x(S)\le\frac kNH-h\sigma$. If the right side were negative, then we would have $u\ge h$. So $\frac kNH\ge h\sigma$, and therefore $H\ge0$ and $\sigma\le\frac Hh$. For a random $(k-1)$-subset $T$ of $\Omega$ we have $x(T)\ge\frac{k-1}NH$ with probability at least~$h$. Since $v_i<h$, this gives $x_i<-\frac{k-1}NH$ for $i=1,2$. If $H=0$, this contradicts $x_1+x_2=0$. So $H>0$. Moreover $x_1=-H-x_2>-(1-\frac{k-1}N)H$, and similarly for~$x_2$. So $x_i\ge-0.51H$ if $\varepsilon$ is small and $k$ is large.
+
+Let $S\subset\Omega$ be a $k$-set that loses. Then $x(\Omega\setminus S)>H$. Let $T$ be a random $(k-1)$-subset of $\Omega\setminus S$, which has $M=n-2-k\ge k-1$ elements. Let $\theta=\frac{k-1}M\le1$. Then $1-\theta\le2\varepsilon$ for large~$k$. The mean of $x(T)$ is larger than~$\theta H$. Its variance is at most $2(1-\theta)\sum_{i\in\Omega}(x_i-\frac HN)^2$, and this sum is at most $6\sigma^2\le6h^{-2}H^2$. So if $\varepsilon$ is small, then by Chebyshev's inequality $x(T)\ge0.51H$ with probability at least $0.9$, and then both $\{1\}\cup T$ and $\{2\}\cup T$ win. If $S$ is uniformly random, then $T$ is a uniformly random $(k-1)$-subset of~$\Omega$. So $v_1\ge0.9u$ and $v_2\ge0.9u$. Since $\abs{\W_k(x)}\le\abs\F$,
+\[
+ (v_1+v_2)\binom N{k-1}\le u\binom Nk=u\,\frac{n-1-k}k\binom N{k-1}\le(1+\varepsilon)u\binom N{k-1} .
+\]
+Hence $1.8u\le(1+\varepsilon)u$, and $u=0$. So $\F\subseteq\W_k(x)$, and the sizes give equality.
+\end{proof}
+
+\section{From the inequality for bits to the exact minimum}\label{sec:exact}
+
+In this section we derive the case $2k<n<3k$ of Theorem~\ref{thm:minimum} from Theorem~\ref{thm:bits}. Let $\mu(n,k)$ be the number on the right side of~\eqref{eq:minimum}. Note that $\frac kn<\frac25$ if and only if $n>\frac52k$. So the kinds that are admitted for $n$ and $k$ are those that are admitted at $p=\frac kn$.
+
+\begin{proposition}[{\cite[Proposition~5.2]{P2}}]\label{prop:transfer}
+For every $\varepsilon>0$ there is a $K$ such that the following holds for all $k\ge K$, all $n$ with $2k\le n\le5k$ and all $x\in\R^n$ with sum zero. Let $p=\frac kn$, and let $S$ be a uniformly random $k$-subset of~$[n]$. There is a real number $b$ such that for $y_i=x_i-b$ and all sets $E\subseteq J\subseteq[n]$ with $\abs J\le5$
+\[
+ \Bigl|\Pr\bigl(x(S)\ge0,\ S\cap J=E\bigr)-\Pr\bigl(X_y\ge0,\ \{i\in J:B_i=1\}=E\bigr)\Bigr|\le\varepsilon ,
+\]
+and the same holds with $x(S)<0$ and $X_y<0$.
+\end{proposition}
+
+In~\cite{P2} this is stated for $\abs J\le3$ and $n\le4k$. The proof is the same. The number $3$ enters only through the bound $\frac{m+3}{2\sqrt n}$ for the probability that a certain random set meets $m+3$ given indices, and $p\ge\frac14$ only through a lower bound for $p(1-p)$. For $x=0$ and $J$ of size $j$ the proposition implies that the fraction of the $k$-sets in a family of kind $\tau=(j,R)$ tends to $f_\tau(\frac kn)$ as $k\to\infty$, uniformly in~$n$.
+
+\begin{lemma}\label{lem:least}
+For all sufficiently large $k$ and $2k<n<3k$ every family of an admitted kind has at least $\mu(n,k)$ members.
+\end{lemma}
+
+\begin{proof}
+Only the third admitted kind has to be considered, that is, $\kZ$ for $n\ge\frac52k$ and $\kT$ for $n<\frac52k$. By elementary estimates
+\begin{align*}
+ f_\kT(p)+\tfrac1{200}&\le f_\kZ(p)&&\text{for }\tfrac13\le p\le\tfrac25,\\
+ f_\kP(p)+\tfrac1{200}&\le f_\kT(p)&&\text{for }\tfrac25\le p\le\tfrac{21}{50},\\
+ f_\kZ(p)+\tfrac1{200}&\le f_\kT(p)&&\text{for }\tfrac{21}{50}\le p\le\tfrac12.
+\end{align*}
+The claim follows, because the fractions converge uniformly.
+\end{proof}
+
+\step{Proof of Theorem~\ref{thm:minimum} for $2k<n<3k$}
+By Lemma~\ref{lem:occur} every family of an admitted kind is some $\W_k(x)$. So $m(n,k)\le\mu(n,k)$. We show the following. If $k$ is large, $x$ has the sum zero, and $\abs{\W_k(x)}\le\mu(n,k)$, then $\W_k(x)$ is a family of an admitted kind. By Lemma~\ref{lem:least} its size is then $\mu(n,k)$.
+
+This suffices also for $x$ with nonnegative sum. Indeed, let $\abs{\W_k(x)}\le\mu(n,k)$. We have $\W_k(\bar x)\subseteq\W_k(x)$, and $\W_k(\bar x)$ is a family of an admitted kind with $\mu(n,k)$ members. So $\W_k(x)=\W_k(\bar x)$.
+
+Let $\varepsilon$ be the number from Proposition~\ref{prop:two}. Let $\delta>0$ be a small number that depends on the constants in Theorem~\ref{thm:stability}, applied to this $\varepsilon$ and $j_0=5$, and in Proposition~\ref{prop:two}. Let $\gamma$ be the number from Theorem~\ref{thm:bits} for~$\delta$, let $k$ be large, and take $b$ and $y$ from Proposition~\ref{prop:transfer} with an error that is small in terms of $\gamma$ and~$\delta$. Let $p=\frac kn$. One of the admitted kinds satisfies $f_\tau(p)=g(p)$, and by Lemma~\ref{lem:least} its families have at least $\mu(n,k)$ members. Therefore $\mu(n,k)\le(g(p)+\frac\gamma4)\binom nk$ if $k$ is large. So
+\[
+ \Pr(X_y\ge0)\le\frac{\abs{\W_k(x)}}{\binom nk}+\frac\gamma4\le g(p)+\frac\gamma2 .
+\]
+By Theorem~\ref{thm:bits} there are an admitted kind $\tau=(j,R)$ and a set $J$ with $j$ elements such that the events $X_y\ge0$ and $\abs{\{i\in J:B_i=1\}}\in R$ differ with probability at most~$\delta$. By Proposition~\ref{prop:transfer}, used for all $E\subseteq J$, the families $\W_k(x)$ and $\F=\F(J,R)$ differ in at most $2\delta\binom nk$ sets. Moreover, $\abs{\W_k(x)}\le\mu(n,k)\le\abs\F$ by Lemma~\ref{lem:least}.
+
+If $n\ge(2+\varepsilon)k$, then $\W_k(x)=\F$ by Theorem~\ref{thm:stability} and Lemma~\ref{lem:Q}. Let $n<(2+\varepsilon)k$. We may assume that $\varepsilon$ and $\delta$ are small. Then $g(p)\le(1-p)^2<0.3$, and $f_\kT(p)$ and $f_\kP(p)$ are larger than $0.4$. But $f_\tau(p)\le\Pr(X_y\ge0)+\delta$. So $\tau=\kZ$, and $\W_k(x)=\F$ by Proposition~\ref{prop:two}.\qed
+
+\step{Proof of Theorem~\ref{thm:largest}}
+Let $\F$ have $c(n,k)$ members. If it is the complement of a family of an admitted kind, then it consists of the losing sets of some $x$ with nonnegative sum, by Theorem~\ref{thm:minimum}. These sets also lose for~$\bar x$. So $\F$ has no perfect fractional matching by Lemma~\ref{lem:dual}. Conversely, suppose that $\F$ has no perfect fractional matching. By Lemma~\ref{lem:dual} there is an $x$ with sum zero such that $\F$ is contained in the complement of $\W_k(x)$. By~\eqref{eq:dual} this complement has at most $c(n,k)$ members. So it is equal to $\F$, and $\abs{\W_k(x)}=m(n,k)$. Now the claim follows from Theorem~\ref{thm:minimum}.\qed
+
+\section{Near the families: the zones}\label{sec:zone}
+
+We now prove Theorem~\ref{thm:bits}. In this section and the next one let $\frac13<p<\frac12$ and
+\[
+ q=1-p,\quad b=\frac pq,\quad C=1+\frac{b(1-b)}2,\quad D=\frac{b(1+b)}2 .
+\]
+We will use Cantelli's inequality: if a random variable $Z$ has mean at least $d>0$ and variance at most~$v$, then $\Pr(Z\ge0)\ge\frac{d^2}{d^2+v}$.
+
+Let $a$ be a finite sequence of real numbers, let $\tau=(j,R)$ be a kind, and let $J$ be a set of $j$ indices. For $A\subseteq J$ let
+\[
+ \pi(A)=p^{\abs A}q^{j-\abs A},\qquad o(A)=\sum_{i\in A}a_i-p\sum_{i\in J}a_i .
+\]
+So $\pi(A)$ is the probability that $A$ is the set of successes in $J$, and then $X_a=o(A)+Z$, where $Z$ is the sum of the terms $a_i(B_i-p)$ with $i\notin J$. Let $\mathcal G$ be a nonempty set of subsets of $J$ whose sizes are not in~$R$, let $\pi(\mathcal G)$ be the sum of $\pi(A)$ for $A\in\mathcal G$, and let $\varrho=f_\tau(p)/\pi(\mathcal G)$. The sets in $\mathcal G$ are the losing patterns that are used to make up for losses. Let $\kappa>0$. We say that $a$ is \emph{in the zone of $\tau$ with room $\kappa$} if there are such $J$ and $\mathcal G$ and numbers $H>0$, $\vartheta>0$, $\lambda>-\vartheta$ and $s\ge0$ with the following properties:
+\begin{itemize}
+\item $o(A)\ge\vartheta H$ for all $A\subseteq J$ with $\abs A\in R$, and $o(A)\ge-\lambda H$ for all $A\in\mathcal G$,
+\item $\sum_{i\notin J}a_i^2\le sH^2$,
+\item $\omega:=b\vartheta-\lambda>0$, and
+\begin{equation}\label{eq:Z}
+ C\varrho\,\frac{pqs}{pqs+\vartheta^2}+D\sqrt\varrho+\kappa\le\frac{\omega^2}{\omega^2+s\,b(1-b)} .
+\end{equation}
+\end{itemize}
+For five equal negative numbers, for instance, $\kM$ and $H=-\sum_{i\in J}a_i$, the winning patterns have $o(A)\ge(p-\frac15)H$, and the patterns with two elements have $o(A)=(p-\frac25)H$. For $s=0$ and all these patterns in $\mathcal G$, \eqref{eq:Z} says that $D\sqrt\varrho+\kappa\le1$. Numerically $D\sqrt\varrho<0.71$ if $\kM$ is optimal at $p$, that is, if $f_\kM(p)=g(p)$. The same holds for the other three kinds, with the losing patterns whose size is next to a winning one. So there is a zone around each family where it is needed. These remarks are numerical and only for orientation, and the proof does not use them.
+
+\begin{proposition}\label{prop:zone}
+Let $\kappa>0$ and $\delta>0$. There is an $\eta>0$, depending only on $\kappa$ and~$\delta$, such that the following holds for $\frac13<p<\frac12$ and every kind $\tau=(j,R)$ with $j\le5$. If $a$ is in the zone of $\tau$ with room $\kappa$ and with the set $J$, and if $\Pr(X_a\ge0)<f_\tau(p)+\eta$, then the events $X_a\ge0$ and $\abs{\{i\in J:B_i=1\}}\in R$ differ with probability at most~$\delta$. Moreover, $\Pr(X_a\ge0)\ge f_\tau(p)$ for every $a$ in the zone.
+\end{proposition}
+
+\begin{proof}
+Let $f=f_\tau(p)$, $w'=\pi(\mathcal G)$, $u=\Pr(Z<-\vartheta H)$ and $V=\Pr(Z\ge\lambda H)$. Since $Z$ is independent of the bits in~$J$,
+\begin{equation}\label{eq:total}
+ \Pr(X_a\ge0)\ge f\,(1-u)+w'V .
+\end{equation}
+By Cantelli's inequality $u\le\frac{pqs}{pqs+\vartheta^2}$. Suppose that $u>0$. We apply \cite[Lemma~3.2]{P2} to~$Z$. It compares $Z$ with the same sum for a second set of bits, which has the same law and has no success in common with the first one. Given a value $z<-\vartheta H$ of $Z$, the second sum is a constant plus a sum of independent terms at the bias~$b$. Its mean is $-bz>b\vartheta H=\lambda H+\omega H$, and its variance is at most $b(1-b)sH^2$. By Cantelli's inequality it is at least $\lambda H$ with probability at least the right side of~\eqref{eq:Z}. The lemma says that this number is at most
+\[
+ CV+D\sqrt{\frac{(1-u)V(1-V)}u}\le CV+D\sqrt{\frac Vu} .
+\]
+Together with~\eqref{eq:Z} we get
+\begin{equation}\label{eq:contra}
+ C\varrho\,\frac{pqs}{pqs+\vartheta^2}+D\sqrt\varrho+\kappa\le CV+D\sqrt{\frac Vu}\qquad\text{if }u>0 .
+\end{equation}
+
+Suppose that $\Pr(X_a\ge0)<f+\eta$. Then \eqref{eq:total} gives $w'V\le fu+\eta$, that is, $V\le\varrho u+\frac\eta{w'}$, and $w'\ge3^{-5}$. If $u\ge\frac\delta4$ and $\eta$ is small in terms of $\kappa$ and~$\delta$, then the right side of~\eqref{eq:contra} is at most $C\varrho u+D\sqrt\varrho+\frac\kappa2$. This contradicts~\eqref{eq:contra}. So $u<\frac\delta4$. If the pattern of $J$ is winning, then $X_a<0$ has conditional probability at most~$u$. For events $F$ and $G$, $\Pr(F\triangle G)=\Pr(F)-\Pr(G)+2\Pr(G\setminus F)$. So the events in the proposition differ with probability at most $\eta+2u\le\delta$, if $\eta\le\frac\delta2$.
+
+If $\Pr(X_a\ge0)<f$, then we can take $\eta=0$ in the same argument. We get $u>0$ and $V\le\varrho u$, and this contradicts~\eqref{eq:contra}.
+\end{proof}
+
+This proposition replaces the two separate lemmas for a star and a triple in~\cite{P2}. The remaining claim is the following.
+
+\begin{proposition}\label{prop:closed}
+There is a $\kappa>0$ such that for all $p$ with $\frac13<p<\frac12$ and all finite sequences $a$ at least one of the following holds: $\Pr(X_a\ge0)>g(p)+\kappa$, or $a$ is in the zone of a kind that is admitted at~$p$, with room~$\kappa$.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bits}]
+Let $\delta>0$, take $\kappa$ from Proposition~\ref{prop:closed} and $\eta$ from Proposition~\ref{prop:zone}, and let $\gamma=\min\{\kappa,\eta\}$. If $\Pr(X_a\ge0)<g(p)+\gamma$, then $a$ is in the zone of some admitted kind~$\tau$. Since $g(p)\le f_\tau(p)$, Proposition~\ref{prop:zone} gives the claim.
+\end{proof}
+
+\section{Away from the families: the certificate}\label{sec:certificate}
+
+Proposition~\ref{prop:closed} is proved by a computation. The method is that of~\cite[Section~4]{P2}, to which we refer for the details that are the same. We describe it briefly, and then the parts that are new.
+
+\step{The method}
+The interval $(\frac13,\frac12)$ is covered by $30$ closed intervals $[p_1,p_2]$ and the single point~$\frac25$. The ends are the following numbers.
+\begin{equation}\label{eq:boxes}
+\begin{gathered}
+ \tfrac13,\ .345,\ .355,\ .36,\ .365,\ .37,\ .375,\ .38,\ .384,\ .388,\ .391,\ .3932,\ .395263\dots,\ .397,\ .3985,\ \tfrac25,\\
+ .405,\ .41,\ .4125,\ .414508\dots,\ .417,\ .42,\ .425,\ .43,\ .435,\ .44,\ .45,\ .46,\ .47,\ .48,\ \tfrac12 .
+\end{gathered}
+\end{equation}
+The two numbers with dots are very close to the crossings in the introduction. The two intervals that end at $\frac25$ are used only for $p<\frac25$ and for $p>\frac25$. Together with the separate treatment of $p=\frac25$ this gives the uniformity near~$\frac25$. For each interval there are a number $t>g(p)$, the \emph{target}, and a finite tree of cases. The target exceeds $g(p)$ by at least a fixed amount for all $p$ in the interval (on the correct side of~$\frac25$). This is checked with the monotonicity of the $f_\tau$: $f_\kT$ and $f_\kP$ increase, and $f_\kM$ and $f_\kZ$ decrease with~$p$.
+
+For a finite sequence $a$ and $z\in\R$ let $\Pi_p(a,z)=\Pr(z+X_a\ge0)$. If $a=0$, the probability is~$1$. Otherwise we scale $a$ such that the coefficient with the largest absolute value is $\pm1$. A \emph{node} of the tree is a set of sequences. It is given by the signs of the largest coefficients, an interval for the absolute value of each of them, an interval for the sum of the squares of the others, and an upper bound for their absolute values. A node is divided by halving an interval or by revealing the next coefficient. If some coefficients are revealed, each outcome of their bits leaves a number~$z$ that depends linearly on them, and the probability of $X_a\ge0$ is the mean of $\Pi_p(a',z)$ over the outcomes, where $a'$ is the sequence of the other coefficients. Lower bounds for $\Pi_p(a',z)$ are taken from a table $W(z,r)$, where $\frac1r$ is an upper bound for the ratio of the largest absolute value in $a'$ to the norm of~$a'$. For large $r$ they come from Fourier analysis. For smaller $r$ they follow from a recursion, which conditions on the largest coefficient. All numbers are integers, and they stand for multiples of $2^{-40}$ or $2^{-16}$ with rounding to the safe side.
+
+\step{Induction on the number of coefficients}
+The new idea in the table is to use the claim itself. Let $g_0$ be a number with $g_0\le g(p)$ for all $p$ in the interval. Suppose that~\eqref{eq:bits} is known for all sequences with at most $N$ coefficients. The induction starts at $N=0$, where the probability is~$1$. The assumption implies $\Pi_p(a',z)\ge g_0$ for all $z\ge0$ and all sequences $a'$ with at most $N$ coefficients. So the entries of the table for $z\ge0$ may be raised to~$g_0$, and the recursion spreads this improvement to negative~$z$. The resulting table is valid for sequences with at most $N$ coefficients. The search uses it only for $a'$, and $a$ has at least one more coefficient. There is one exception, because the trees begin with nodes in which the sum of the squares of the other coefficients is bounded. If it is large, one entry of the table at $z=0$ is used for $a$ itself. This entry is larger than the target, so it is larger than $g_0$, and such entries follow from the recursion for sequences with $N+1$ coefficients as well. So the tree proves the statement of Proposition~\ref{prop:closed}, for this interval, for all sequences with at most $N+1$ coefficients. With Proposition~\ref{prop:zone} it implies~\eqref{eq:bits} for them, and the induction continues. The table does not depend on~$N$.
+
+For $z\ge4$ and $\abs{a'}=1$, which is beyond the last column of the table, Cantelli's inequality gives $\Pi_p(a',z)\ge1-\frac1{4\zeta^2+1}$, where $\zeta$ is the integral part of~$z$.
+
+\step{The ends of the branches}
+A branch of the tree may end for the following reasons.
+\begin{enumerate}
+\item \emph{Mean.} The mean of the bounds from the table over all outcomes is larger than the target.
+\item \emph{Zone.} All sequences in the node are in the zone of one kind with room $2^{-40}$. Here $J$ consists of the $j$ largest revealed coefficients of one sign, positive for $\kT$ and $\kP$ and negative for $\kM$ and~$\kZ$, and $H$ is the sum of the lower bounds for their absolute values. All other revealed coefficients are counted in~$s$. The set $\mathcal G$ consists of all losing patterns with $o(A)\ge-\lambda H$ in the whole node. The condition~\eqref{eq:Z} is tested in integers for all $p$ in the interval at once. The kind $\kM$ is used only for $p<\frac25$, and $\kP$ only for $p>\frac25$, where they are admitted.
+\item \emph{Rule of five}, for $p<\frac25$. Five positive coefficients are revealed, and the mean is larger than the target if the outcomes with exactly two successes among them are counted with total probability $3p^2q^3W(0,0)$. Other revealed coefficients are treated in this rule as a part of~$a'$ in the ten outcomes, and exactly in the others.
+\item \emph{Tie.} The node is contained in a \emph{homogeneous problem}, see below.
+\item The node is contained in a node of another part of the same tree. This only serves to keep the single computations small.
+\end{enumerate}
+
+The rule of five is needed for five nearly equal positive coefficients. There two successes leave a number that tends to zero as $p\to\frac25$. The rule is correct for the following reason.
+
+\begin{lemma}\label{lem:five}
+Let $a_1,\dots,a_5>0$ have the sum~$\sigma$, and let $p\le\frac25$. Then at least three of the ten pairs satisfy $a_i+a_l\ge p\sigma$.
+\end{lemma}
+
+\begin{proof}
+Let $b_i=a_i-\frac\sigma5$, and let $b_1\ge\dots\ge b_5$. If $b_1+b_5\ge0$, the four pairs with $a_1$ have this property. Otherwise $b_2+b_3+b_4>0$. Hence $b_2+b_3>0$, and the pairs from $\{a_1,a_2,a_3\}$ have it.
+\end{proof}
+
+For such a pair, the outcome in which exactly its two bits are $1$ leaves a nonnegative number, and the remaining sum, including other revealed coefficients, is nonnegative with probability at least $W(0,0)$. The probability of each outcome is $p^2q^3$.
+
+\step{Ties}
+If some outcomes leave a number close to zero, no division into finitely many boxes separates success from failure. An example is $a=(1,-1+\epsilon,\dots)$, where all further coefficients are tiny. As in~\cite[Section~4]{P2} we then prove a stronger statement that is invariant under scaling. For each outcome a homogeneous problem contains either a number or a linear form in a few real variables~$y$, and it claims that for all $y$ and all sequences $a'$ with at most $N$ coefficients, where $N$ is the number in the induction, the mean of the numbers and of the probabilities $\Pi_p(a',\cdot)$ at the forms is larger than the target. By scaling, only $y=0$ and two compact cases have to be considered, and these are treated by the same kind of tree. In those trees further homogeneous problems can be used. The certificate for the $30$ intervals contains $1719$ homogeneous problems.
+
+At the point $p=\frac25$ there are more ties than nearby. For instance, consider $a=(1,1,1,1,1,1,-1)$. If exactly two of the first six bits are $1$ and the last one is $0$, then $X_a=2-5p$, and this is zero only for this~$p$. So here the coefficients of the linear forms may be computed with the exact value $p=\frac25$, and the problems are stated in variables that are adapted to the ties, with forms that have rational coefficients. The checker tests that such a problem implies the original one. For this point the certificate contains $194$ problems in the coefficients themselves and $212$ of the second type.
+
+\step{What was computed}
+The certificate was found by programs outside of Lean, which are not a part of the proof. The proof is the check by the Lean kernel, together with the proof in Lean that a certificate that passes the check implies Proposition~\ref{prop:closed}, with $\kappa=2^{-40}$. The tables have about $8.0$ million entries. The main trees have $1255862$ nodes, and in them the tables are used about $21$ million times, more than a third of this at the point~$\frac25$. The data are about $5$~MB of text, and Lean needs $68$ minutes for them on one core of an Apple M4 Pro processor. The file \texttt{BOXES.md} in the folder of the Lean proof lists these numbers for each interval.
+
+\section{The remaining ranges}\label{sec:rest}
+
+\step{The case $n=3k$}\label{sec:three}
+\begin{proposition}\label{prop:three}
+For all $k\ge1$ we have $m(3k,k)=\binom{3k-1}{k-1}$, and if $\W_k(x)$ has this size, then it is a star.
+\end{proposition}
+
+The bound is the theorem of Bier and Manickam~\cite{BM} for $k\mid n$. The case of equality also follows from the theorem of Erd\H{o}s, Ko and Rado. We give a direct argument.
+
+\begin{proof}
+Let $n=3k$, and let $x$ have nonnegative sum. In every partition of $[n]$ into three $k$-sets at least one set wins. So at least a third of all $k$-sets win, that is, $\binom{n-1}{k-1}$ of them. If this is the exact number, then every partition has exactly one winning set. So no two winning sets are disjoint. Let $x_i$ be a largest number, and let $A$ be a set of $k-1$ other indices with the smallest sum. If $\{i\}\cup A$ wins, then so does every $k$-set that contains~$i$, and $\W_k(x)$ is a star.
+
+Suppose that $\{i\}\cup A$ loses, and let $\Omega$ be the set of the other $2k$ indices. Of two complementary $k$-subsets of $\Omega$ exactly one wins. Let $P\subset\Omega$ win, $l\in P$ and $l'\in\Omega\setminus P$. The set $(P\setminus\{l\})\cup\{i\}$ wins, since $x_i\ge x_l$. It is disjoint from $Q=(\Omega\setminus P)\setminus\{l'\}\cup\{l\}$, so $Q$ loses. Hence its complement in $\Omega$, which is $(P\setminus\{l\})\cup\{l'\}$, wins. So we can exchange the elements of a winning subset of $\Omega$ one by one, and every $k$-subset of $\Omega$ wins. This is a contradiction.
+\end{proof}
+
+\step{The step from $n-k$ to $n$}
+The \emph{star bound} for $n$ and $k$ is the statement that $m(n,k)=\binom{n-1}{k-1}$. We say that it holds \emph{with uniqueness} if only stars attain it. The first part of the following proposition is due to Manickam and Mikl\'os~\cite{MM}. Fan and Chen~\cite[Lemma~4.3]{FC} prove uniqueness already for $n>2k$ and from the bound for $n-k$ alone. We give a proof of the weaker statement that we need, without the theorem of Erd\H{o}s, Ko and Rado. For $n=2k$ the star bound for $n-k=k$ is trivially true, because the only $k$-set wins.
+
+\begin{proposition}\label{prop:step}
+Let $n\ge2k$. If the star bound holds for $n-k$ and $k$, then it holds for $n$ and~$k$. If $n\ge3k$ and it holds for $n-k$ and $k$ with uniqueness, then it holds for $n$ and $k$ with uniqueness.
+\end{proposition}
+
+\begin{proof}
+Let $x$ have nonnegative sum, and let $\alpha=\abs{\W_k(x)}/\binom nk$. Let $(U,V)$ be a random pair of disjoint $k$-sets. If $U$ loses, then the $n-k$ numbers outside of $U$ have positive sum, and $V$ wins with probability at least $\binom{n-k-1}{k-1}/\binom{n-k}k=\frac k{n-k}$. So
+\[
+ \alpha=\Pr(V\text{ wins})\ge\Pr(U\text{ and }V\text{ win})+(1-\alpha)\frac k{n-k} ,
+\]
+and hence $\alpha\ge\frac kn$. Suppose that $\alpha=\frac kn$. Then no two winning sets are disjoint, and for every losing $U$ exactly $\binom{n-k-1}{k-1}$ of the $k$-sets in its complement win. Let $x_i$ be a largest number, and let $A$ be a set of $k-1$ other indices with the smallest sum. If $\{i\}\cup A$ wins, then all $k$-sets that contain $i$ win, and $\W_k(x)$ is a star. Otherwise, by uniqueness for $n-k$, there is an index $l$ in the complement $\Omega$ of $\{i\}\cup A$ such that all $k$-subsets of $\Omega$ that contain $l$ win. As $\abs\Omega\ge2k$, there are two of them, $V$ and $V'$, that have only $l$ in common. Then $(V\setminus\{l\})\cup\{i\}$ wins as well, and it is disjoint from~$V'$. This is a contradiction.
+\end{proof}
+
+\step{Large $k$ and $n\ge4k$}\label{sec:four}
+We prove Theorem~\ref{thm:star}. Let $k$ be large. By the main theorem of~\cite{P2}, that is, by the last case of Theorem~\ref{thm:minimum}, the star bound holds with uniqueness for $\frac{19}6k\le n<4k$, because in this range a family of kind $\kA$ is larger than a star. So by Proposition~\ref{prop:step} it holds with uniqueness for $\frac{25}6k\le n<5k$. If it also holds for $4k\le n\le\frac{25}6k$, then Proposition~\ref{prop:step} gives it for all $n\ge4k$ by induction.
+
+The remaining small range corresponds to biases $p$ between $0.24$ and~$\frac14$. For $p$ in this interval we have the following analogue of Theorem~\ref{thm:bits}. For every $\delta>0$ there is a $\gamma>0$ such that $\Pr(X_a\ge0)<p+\gamma$ implies that $\Pr(X_a\ge0\mid B_i=1)\ge1-\delta$ for some~$i$ with $a_i>0$. This is contained in~\cite[Corollary~5.2]{FC}, which holds for all $p\le\frac14$ and says more: for some~$i$ the events $X_a\ge0$ and $B_i=1$ differ with probability at most $C(\Pr(X_a\ge0)-p)$, with an absolute constant~$C$. We prove it here with the method of~\cite[Sections~3 and~4]{P2} and one more interval, $[0.24,\frac14]$, with a tree of $30612$ nodes. It uses the star zone of~\cite{P2} with $L_1=0.4272$ and $h=\frac14$. The bound $\Pr(X_a\ge0)\ge\frac14$ for the biases $\frac p{1-p}\in[0.315,\frac13]$, which is needed there, comes from one more computation with $324$ nodes. Now let $4k\le n\le\frac{25}6k$, and let $\abs{\W_k(x)}\le\binom{n-1}{k-1}$. We may assume that $x$ has the sum zero. By Proposition~\ref{prop:transfer} we get an index $i$ such that few of the $k$-sets that contain $i$ lose. Since $\kS$ satisfies~(Q), Theorem~\ref{thm:stability} shows that $\W_k(x)$ is a star. This proves Theorem~\ref{thm:star}.\qed
+
+\step{Small $k$ and very large $n$}
+For the range $n<2k$ we also need the star bound for small $k$ if $n$ is large.
+
+\begin{proposition}\label{prop:many}
+The star bound holds for all $k\ge1$ and $n\ge4k^3+3k^2$.
+\end{proposition}
+
+Bier and Manickam~\cite{BM} first proved it for all $n\ge n_0(k)$, and better bounds are in Table~\ref{tab:known}. The following proof is that of Frankl~\cite{Frankl}, with another last step.
+
+\begin{proof}
+Let $x$ have nonnegative sum. We construct disjoint sets $M,\Omega\subseteq[n]$ with $\abs M=m$, $\abs\Omega=n-mk$ and $x(\Omega)\ge0$ such that $x_i\ge x_l$ for all $i\in M$ and $l\in\Omega$. We begin with $m=0$ and $\Omega=[n]$. Let $x_i$ be a largest number in $\Omega$, and let $A\subseteq\Omega\setminus\{i\}$ be a set of $k-1$ indices with the smallest sum. If $x_i+x(A)<0$, we add $i$ to $M$ and remove $\{i\}\cup A$ from~$\Omega$, and $x(\Omega)$ remains nonnegative.
+
+Suppose that this stops at some $m<2k$, because $x_i+x(A)\ge0$. Then every set that consists of one of the $m+1$ indices in $M\cup\{i\}$ and of $k-1$ elements of $\Omega\setminus\{i\}$ wins. For $m=0$ these are $\binom{n-1}{k-1}$ sets. For $m\ge1$ there are at least $2\binom{n-2k^2}{k-1}$ of them.
+
+Otherwise we reach $m=2k$. Let $c$ be the smallest number in~$M$. All numbers in $\Omega$ are at most~$c$, and $c\ge0$. For a random $(k-1)$-subset $T$ of $\Omega$ the mean of $x(T)$ is nonnegative, and $x(T)\le(k-1)c$. So $x(T)\ge-c$ with probability at least~$\frac1k$. In this case $\{l\}\cup T$ wins for every $l\in M$. These are at least $2k\cdot\frac1k\binom{n-2k^2}{k-1}$ sets.
+
+Finally, $2\binom{n-2k^2}{k-1}\ge\binom{n-1}{k-1}$. Indeed, the quotient of the two binomial coefficients is at least $1-\frac{(k-1)(2k^2-1)}{n-k+1}\ge\frac12$, since $n\ge4k^3$.
+\end{proof}
+
+\step{Proof of Theorem~\ref{thm:main}}
+Let $K_1$ be such that Theorems~\ref{thm:minimum} and~\ref{thm:star} hold for $k\ge K_1$. Let $k\ge K_1$. If $2k<n<4k$ or $n\ge4k$, then the conjecture holds for $n$ and $k$ by these theorems and~\eqref{eq:enough}. If $n=2k$ and $x$ has the sum zero, then of $S$ and $[n]\setminus S$ at least one wins. So $m(n,k)=\frac12\binom nk=\binom{n-1}{k-1}$, and again~\eqref{eq:enough} applies.
+
+Let $k<n<2k$ and $k'=n-k<k$. By Lemma~\ref{lem:mirror} it suffices that the conjecture holds for $n$ and~$k'$. Here $n>2k'$. If $k'\ge K_1$, we have just seen this. If $k'<K_1$, then $n>k$ is larger than $4k'^3+3k'^2$ as soon as $k\ge4K_1^3+3K_1^2$. So the star bound holds for $n$ and $k'$ by Proposition~\ref{prop:many}, and the conjecture follows by~\eqref{eq:enough}. This proves the theorem with $K=4K_1^3+3K_1^2$.\qed
+
+\section{Formal verification}\label{sec:lean}
+
+All theorems of the introduction have been checked in Lean~4~\cite{Lean}, version 4.37.0-rc2, with the library mathlib~\cite{mathlib} at commit \texttt{0c200c9b54}. The source is distributed with this paper. It contains the formal proof of~\cite{P2}. The statements and all definitions behind them are in the files \texttt{Statement.lean} in the folders \texttt{AK} and \texttt{KSums}, which contain no proofs.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& Statement & Theorem\\
+\midrule
+Theorem~\ref{thm:main} & \texttt{AKLarge} & \texttt{akLargeAll}\\
+Theorem~\ref{thm:minimum} & \texttt{ExactTwoFour} & \texttt{exactTwoFourAll}\\
+Theorem~\ref{thm:largest}, ``only if'' & \texttt{LargestBelow} & \texttt{largestBelowAll}\\
+Theorem~\ref{thm:bits} & \texttt{BitGap} & \texttt{bitGapAll}\\
+Theorem~\ref{thm:stability} & \texttt{Stability} & \texttt{stable}\\
+Theorem~\ref{thm:star} & \texttt{StarLarge} & \texttt{starLarge}\\
+Proposition~\ref{prop:three} & \texttt{ExactAt (3 * k) k} & \texttt{exactThree}\\
+Proposition~\ref{prop:closed} & \texttt{Closed} & \texttt{closed}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The file \texttt{Remarks.lean} has shorter statements that the main proof does not need in this form. These are the inequality~\eqref{eq:bits}, which is \texttt{low\_le\_half}, Lemma~\ref{lem:occur}, Lemma~\ref{lem:mirror}, and the remark on $n_s$ after Theorem~\ref{thm:stability}. That stars attain the bound in Theorem~\ref{thm:star} is \texttt{star\_least}. The ``if'' part of Theorem~\ref{thm:largest} is \texttt{largest\_converse}, in the file \texttt{PrintedProof.lean}. The other names are in \texttt{claims.md}. A separate session of one of the AI systems, which had not worked on the proof, wrote the conjecture once more in Lean, from the paper~\cite{AK} alone (Definition~1, Problem~2 and Conjecture~1, on pages 29, 30 and~33) and without the definitions of this package: with $0$-$1$ vectors, linear combinations with nonnegative coefficients, and the printed formula for $\abs{\cH_s}$. This is the file \texttt{Printed.lean}. The theorem \texttt{conj1\_large} derives this version for large $k$ from \texttt{akLargeAll}. So for these $k$ the conjecture is proved as it was printed.
+The proofs use the three standard axioms of Lean (\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}). No result from the literature is assumed, and \texttt{native\_decide} is not used. The script \texttt{check.sh} builds everything from the sources, and it compares the definitions, the statements and the axioms with recorded ones. This took $38$ minutes on a MacBook Pro with an M4 Pro processor, three files at a time. A second script gives the finished proofs to two independent proof checkers, \texttt{con-leche} and \texttt{nanoda}. Both have accepted the final theorems with everything that they use, in $91$ minutes.
+
+As in~\cite{P2}, Lean's kernel evaluates the checks of the certificate (\texttt{decide +kernel}). It computes with large natural numbers by its built-in arithmetic, which uses the library GMP. The trees are written as short texts in the source files, which contain only the kind of each node. A program completes them when the files are compiled. For the theorems of the introduction a reader has to trust the two statement files with the definitions of mathlib that they use, Lean's reading of these files, and one of the three proof checkers with its arithmetic for large numbers. For \texttt{con-leche} and \texttt{nanoda} this includes the program that exports the proofs for them. For the conjecture alone, \texttt{Printed.lean} can take the place of the two files. The programs that found the certificate and the one that completes the trees need not be trusted, because the proof checkers check their results.
+
+The formal proof follows the text, with a few differences. Theorem~\ref{thm:bits} is stated for independent bits with an explicit product measure on the subsets of a finite set. The operator $T_r$ in Lemma~\ref{lem:pairs} is defined and studied one point at a time. In the proof of Theorem~\ref{thm:main} the star and the other families are compared with the families $\cH_s$ through the sizes only. In Proposition~\ref{prop:two} the constant is $\varepsilon=10^{-7}$. The file \texttt{claims.md} next to this paper names the Lean theorem for each statement.
+
+\section{What is open}\label{sec:open}
+
+\emph{How large must $k$ be?} The proof gives no value. The constants in Theorems~\ref{thm:bits} and~\ref{thm:stability} and in Proposition~\ref{prop:transfer} could be computed, but we expect them to be far too large for a check of the remaining $k$ by computer.
+
+\emph{Small $k$.} By~\cite{AK,HS} the conjecture holds for $k\le7$. For a single $k\ge8$ we know of no complete proof. Liu's theorem~\cite{LiuMMS} gives it for $n>\frac{10}3k$. With Lemma~\ref{lem:mirror}, which is not a part of~\cite{LiuMMS}, it then also holds for $n<\frac{10}7k$. So for each $k$ finitely many $n$ remain.
+
+\emph{Smaller budgets.} The conjecture of Kikuta and Ruckle on accumulation games is about all $h<\frac nk$, and we have treated only the largest $h$ that is not trivial. The analogue of Theorem~\ref{thm:bits} would be a sharp lower bound for the probability that a sum of independent biased bits with nonnegative coefficients stays below a given multiple of its mean. This limit problem is due to Cs\'oka~\cite[Problem~4.3]{Csoka}, with a conjecture on the optimal sequences.
+
+\section*{Note on AI assistance}
+AI systems (OpenAI Codex and Anthropic Claude) found the proofs, wrote the programs, the certificate and the Lean formalization, searched the literature and wrote this paper. No person has checked the arguments. The literature search, from 22 to 25 December 2026, was not exhaustive. In particular, Chinese databases could not be searched.
+
+\begin{thebibliography}{99}
+\bibitem{AK} R. Ahlswede and L. H. Khachatrian, Cone dependence -- a basic combinatorial concept, \emph{Des. Codes Cryptogr.} 29 (2003), 29--40.
+\bibitem{Ai} J. Ai, \emph{The Manickam--Mikl\'os--Singhi theorem in Lean 4}, GitHub repository \emph{lucienwang1009/MMS\_lean}, version of 3 December 2026, \url{https://github.com/lucienwang1009/MMS_lean}.
+\bibitem{AFHRRS} N. Alon, P. Frankl, H. Huang, V. R\"odl, A. Ruci\'nski and B. Sudakov, Large matchings in uniform hypergraphs and the conjectures of Erd\H{o}s and Samuels, \emph{J. Combin. Theory Ser. A} 119 (2012), 1200--1215, \href{https://arxiv.org/abs/1107.1219}{arXiv:1107.1219}.
+\bibitem{AHS} N. Alon, H. Huang and B. Sudakov, Nonnegative $k$-sums, fractional covers, and probability of small deviations, \emph{J. Combin. Theory Ser. B} 102 (2012), 784--796, \href{https://arxiv.org/abs/1104.1753}{arXiv:1104.1753}.
+\bibitem{AFK} S. Alpern, R. Fokkink and K. Kikuta, On Ruckle's conjecture on accumulation games, \emph{SIAM J. Control Optim.} 48 (2010), 5073--5083, \href{https://doi.org/10.1137/080741926}{doi:10.1137/080741926}.
+\bibitem{AB} H. Aydinian and V. M. Blinovsky, A remark on the problem of nonnegative $k$-subset sums, \emph{Probl. Inf. Transm.} 48 (2012), 347--351.
+\bibitem{BM} T. Bier and N. Manickam, The first distribution invariant of the Johnson-scheme, \emph{Southeast Asian Bull. Math.} 11 (1987), 61--68.
+\bibitem{Blinovsky} V. Blinovsky, Minimum number of edges in a hypergraph guaranteeing a perfect fractional matching and the MMS conjecture, \emph{Probl. Inf. Transm.} 50 (2014), 340--349, \href{https://arxiv.org/abs/1310.0989}{arXiv:1310.0989}.
+\bibitem{CSS} A. Chowdhury, G. Sarkis and S. Shahriari, The Manickam--Mikl\'os--Singhi conjectures for sets and vector spaces, \emph{J. Combin. Theory Ser. A} 128 (2014), 84--103.
+\bibitem{Csoka} E. Cs\'oka, Limit theory of discrete mathematics problems, \href{https://arxiv.org/abs/1505.06984}{arXiv:1505.06984} (2015).
+\bibitem{FC} L. Fan and Y. Chen, A proof of the Manickam--Mikl\'os--Singhi conjecture, \href{https://arxiv.org/abs/2611.41040}{arXiv:2611.41040} (2026).
+\bibitem{Frankl} P. Frankl, On the number of nonnegative sums, \emph{J. Combin. Theory Ser. B} 103 (2013), 647--649, \href{https://doi.org/10.1016/j.jctb.2013.07.002}{doi:10.1016/j.jctb.2013.07.002}.
+\bibitem{HS} S. G. Hartke and D. Stolee, A linear programming approach to the Manickam--Mikl\'os--Singhi conjecture, \emph{European J. Combin.} 36 (2014), 53--70, \href{https://arxiv.org/abs/1302.3636}{arXiv:1302.3636}.
+\bibitem{IKKNSSTT} E. Iarovikova, M. Koshelev, A. Kupavskii, F. Noskov, Y. Shubin, G. Sokolov, N. Terekhov and A. Tian, The Erd\H{o}s matching conjecture for large $n$, \href{https://arxiv.org/abs/2612.23446}{arXiv:2612.23446} (2026).
+\bibitem{IKT} E. Iarovikova, A. Kupavskii and A. Tian, Proof of the MMS conjecture, \href{https://arxiv.org/abs/2612.08455}{arXiv:2612.08455} (2026).
+\bibitem{Jandhyala} V. Jandhyala, \emph{Ruckle's accumulation game conjecture holds when $n-k\le6$}, 18 December 2026, \href{https://hexagonmath.org/2612.03950v1}{hexagon:2612.03950}, \href{https://doi.org/10.5281/zenodo.25462262}{doi:10.5281/zenodo.25462262}.
+\bibitem{Lean} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
+\bibitem{LDH} D. Leong, A. G. Dimakis and T. Ho, Distributed storage allocations, \emph{IEEE Trans. Inform. Theory} 58 (2012), 4733--4752, \href{https://arxiv.org/abs/1011.5287}{arXiv:1011.5287}.
+\bibitem{Ling} Z. Ling, On the Erd\H{o}s matching conjecture and its rainbow version, \href{https://arxiv.org/abs/2612.27190}{arXiv:2612.27190} (2026).
+\bibitem{LiuMMS} S. Liu, The sharp uniform constant in the Manickam--Mikl\'os--Singhi problem, \href{https://arxiv.org/abs/2612.40513}{arXiv:2612.40513} (24 December 2026).
+\bibitem{Liu} S. Liu, A sharp bound for weighted Bernoulli sums at their means, \href{https://arxiv.org/abs/2612.17934}{arXiv:2612.17934} (2026).
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381.
+\bibitem{MM} N. Manickam and D. Mikl\'os, On the number of non-negative partial sums of a non-negative sum, in \emph{Combinatorics (Eger, 1987)}, Colloq. Math. Soc. J\'anos Bolyai 52, North-Holland, 1988, 385--392.
+\bibitem{MS} N. Manickam and N. M. Singhi, First distribution invariants and EKR theorems, \emph{J. Combin. Theory Ser. A} 48 (1988), 91--103.
+\bibitem{MSu} A. Milojevi\'c and B. Sudakov, On the probability a weighted Bernoulli sum exceeds its mean, \href{https://arxiv.org/abs/2606.30287}{arXiv:2606.30287} (2026).
+\bibitem{PT} C. Panorias and K. Theodori, \emph{Nonnegative $k$-sums of $3k+1$ real numbers} (in Greek), 15 December 2026, \href{https://doi.org/10.5281/zenodo.25251668}{doi:10.5281/zenodo.25251668}.
+\bibitem{Pelekis} C. Pelekis, \emph{Search games on hypergraphs}, thesis, TU Delft, 2014, \href{https://doi.org/10.4233/uuid:900b1f0c-5e4f-4dcb-9da4-ac31bfd7c61e}{doi:10.4233/uuid:900b1f0c-5e4f-4dcb-9da4-ac31bfd7c61e}.
+\bibitem{Pokrovskiy} A. Pokrovskiy, A linear bound on the Manickam--Mikl\'os--Singhi conjecture, \emph{J. Combin. Theory Ser. A} 133 (2015), 280--306, \href{https://arxiv.org/abs/1308.2176}{arXiv:1308.2176}.
+\bibitem{P1} S. Premkrishna, Nonnegative $k$-sums when $n$ is close to $2k$ or $3k$, preprint, 22 December 2026, \url{https://github.com/ShrishPremkrishna/nonnegative-k-sums}.
+\bibitem{P2} S. Premkrishna, The exact threshold in the Manickam--Mikl\'os--Singhi problem for large $k$, preprint, 24 December 2026, \url{https://github.com/ShrishPremkrishna/nonnegative-k-sums-threshold}.
+\bibitem{WL} J. Wen and B. Lv, Counting nonnegative $k$-sums: The Manickam--Mikl\'os--Singhi conjecture and beyond, \href{https://arxiv.org/abs/2612.12625}{arXiv:2612.12625} (2026).
+\end{thebibliography}
+\end{document}

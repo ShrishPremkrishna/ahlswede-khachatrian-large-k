@@ -1,0 +1,206 @@
+def KSums.wins : {n : ℕ} → ℕ → (Fin n → ℝ) → Finset (Finset (Fin n)) :=
+fun {n} k x => {S ∈ Finset.powersetCard k Finset.univ | 0 ≤ ∑ i ∈ S, x i}
+def KSums.star : {n : ℕ} → ℕ → Fin n → Finset (Finset (Fin n)) :=
+fun {n} k i => {S ∈ Finset.powersetCard k Finset.univ | i ∈ S}
+def KSums.avoid : {n : ℕ} → ℕ → Finset (Fin n) → Finset (Finset (Fin n)) :=
+fun {n} k J => {S ∈ Finset.powersetCard k Finset.univ | Disjoint J S}
+def KSums.minCount : ℕ → ℕ → ℕ :=
+fun n k => min ((n - 1).choose (k - 1)) ((n - 3).choose k)
+def KSums.ExactMinimum : ℝ → Prop :=
+fun P =>
+  ∃ K,
+    ∀ k ≥ K,
+      ∀ n < 4 * k,
+        ↑k < P * ↑n →
+          (∃ x, 0 ≤ ∑ i, x i ∧ (KSums.wins k x).card = (n - 1).choose (k - 1)) ∧
+            (∃ x, 0 ≤ ∑ i, x i ∧ (KSums.wins k x).card = (n - 3).choose k) ∧
+              ∀ (x : Fin n → ℝ),
+                0 ≤ ∑ i, x i →
+                  KSums.minCount n k ≤ (KSums.wins k x).card ∧
+                    ((KSums.wins k x).card = KSums.minCount n k →
+                      (∃ i, KSums.wins k x = KSums.star k i) ∨ ∃ J, J.card = 3 ∧ KSums.wins k x = KSums.avoid k J)
+def KSums.StarBound : ℕ → ℕ → Prop :=
+fun n k => ∀ (x : Fin n → ℝ), 0 ≤ ∑ i, x i → (n - 1).choose (k - 1) ≤ (KSums.wins k x).card
+def KSums.Crossed : ℕ → ℕ → Prop :=
+fun n k => k * (n - 1) * (n - 2) ≤ (n - k) * (n - k - 1) * (n - k - 2)
+def KSums.Threshold : Prop :=
+(∃ K, ∀ k ≥ K, ∀ (n : ℕ), 3 * k < n → n < 4 * k → (KSums.StarBound n k ↔ KSums.Crossed n k)) ∧
+  (∀ (k n : ℕ), 3 * k < n → KSums.Crossed n k → KSums.Crossed (n + 1) k) ∧
+    ∃ p,
+      0 < p ∧
+        p < 1 ∧
+          (∀ (x : ℝ), 0 < x → x < 1 → (x = (1 - x) ^ 3 ↔ x = p)) ∧
+            Filter.Tendsto (fun k => ↑(sInf {n | 3 * k < n ∧ KSums.Crossed n k}) / ↑k) Filter.atTop (nhds (1 / p))
+def KSums.prodP : {ι : Type} → [Fintype ι] → ℝ → (Finset ι → Prop) → ℝ :=
+fun {ι} [Fintype ι] p A => ∑ B, if A B then p ^ B.card * (1 - p) ^ (Fintype.card ι - B.card) else 0
+def KSums.Half : {ι : Type} → [Fintype ι] → ℝ → (ι → ℝ) → Finset ι → Prop :=
+fun {ι} [Fintype ι] p a B => 0 ≤ ∑ i ∈ B, a i - p * ∑ i, a i
+def KSums.TheoremA : ℝ → Prop :=
+fun P =>
+  ∀ δ > 0,
+    ∃ γ > 0,
+      ∀ (p : ℝ),
+        1 / 4 ≤ p →
+          p < P →
+            ∀ (m : ℕ) (a : Fin m → ℝ),
+              KSums.prodP p (KSums.Half p a) < min p ((1 - p) ^ 3) + γ →
+                (∃ i, (KSums.prodP p fun B => ¬(KSums.Half p a B ↔ i ∈ B)) ≤ δ) ∨
+                  ∃ J, J.card = 3 ∧ (KSums.prodP p fun B => ¬(KSums.Half p a B ↔ Disjoint J B)) ≤ δ
+def KSums.TheoremABound : ℝ → Prop :=
+fun P => ∀ (p : ℝ), 1 / 4 ≤ p → p < P → ∀ (m : ℕ) (a : Fin m → ℝ), min p ((1 - p) ^ 3) ≤ KSums.prodP p (KSums.Half p a)
+structure AK.Kind : Type
+number of parameters: 0
+fields:
+  AK.Kind.j : ℕ
+  AK.Kind.R : Finset ℕ
+constructor:
+  AK.Kind.mk (j : ℕ) (R : Finset ℕ) : AK.Kind
+def AK.fam : {n : ℕ} → ℕ → Finset ℕ → Finset (Fin n) → Finset (Finset (Fin n)) :=
+fun {n} k R J => {S ∈ Finset.powersetCard k Finset.univ | (S ∩ J).card ∈ R}
+def AK.kT : AK.Kind :=
+{ j := 3, R := {2, 3} }
+def AK.kM : AK.Kind :=
+{ j := 5, R := {0, 1} }
+def AK.kP : AK.Kind :=
+{ j := 5, R := {3, 4, 5} }
+def AK.kZ : AK.Kind :=
+{ j := 2, R := {0} }
+def AK.kS : AK.Kind :=
+{ j := 1, R := {1} }
+def AK.kA : AK.Kind :=
+{ j := 3, R := {0} }
+def AK.cT : ℕ → ℕ → ℕ :=
+fun n k => 3 * (n - 3).choose (k - 2) + (n - 3).choose (k - 3)
+def AK.cM : ℕ → ℕ → ℕ :=
+fun n k => (n - 5).choose k + 5 * (n - 5).choose (k - 1)
+def AK.cP : ℕ → ℕ → ℕ :=
+fun n k => 10 * (n - 5).choose (k - 3) + 5 * (n - 5).choose (k - 4) + (n - 5).choose (k - 5)
+def AK.cZ : ℕ → ℕ → ℕ :=
+fun n k => (n - 2).choose k
+def AK.cS : ℕ → ℕ → ℕ :=
+fun n k => (n - 1).choose (k - 1)
+def AK.cA : ℕ → ℕ → ℕ :=
+fun n k => (n - 3).choose k
+def AK.admitted : ℕ → ℕ → Finset AK.Kind :=
+fun n k =>
+  if 3 * k < n then {AK.kS, AK.kA}
+  else
+    if n = 3 * k then {AK.kS}
+    else
+      if 5 * k < 2 * n then {AK.kT, AK.kM, AK.kZ} else if 2 * n = 5 * k then {AK.kT, AK.kZ} else {AK.kT, AK.kP, AK.kZ}
+def AK.least : ℕ → ℕ → ℕ :=
+fun n k =>
+  if 3 * k < n then min (AK.cS n k) (AK.cA n k)
+  else
+    if n = 3 * k then AK.cS n k
+    else
+      if 5 * k < 2 * n then min (AK.cT n k) (AK.cM n k)
+      else if 2 * n = 5 * k then AK.cT n k else min (AK.cP n k) (AK.cZ n k)
+def AK.ExactAt : ℕ → ℕ → Prop :=
+fun n k =>
+  (∀ (x : Fin n → ℝ), 0 ≤ ∑ i, x i → AK.least n k ≤ (KSums.wins k x).card) ∧
+    (∀ (x : Fin n → ℝ),
+        0 ≤ ∑ i, x i →
+          (KSums.wins k x).card = AK.least n k →
+            ∃ τ ∈ AK.admitted n k, ∃ J, J.card = τ.j ∧ KSums.wins k x = AK.fam k τ.R J) ∧
+      (∀ τ ∈ AK.admitted n k,
+          ∀ (J : Finset (Fin n)), J.card = τ.j → ∃ x, 0 ≤ ∑ i, x i ∧ KSums.wins k x = AK.fam k τ.R J) ∧
+        ∃ τ ∈ AK.admitted n k, ∀ (J : Finset (Fin n)), J.card = τ.j → (AK.fam k τ.R J).card = AK.least n k
+def AK.ExactBelow : Prop :=
+∃ K, ∀ k ≥ K, ∀ (n : ℕ), 2 * k < n → n < 3 * k → AK.ExactAt n k
+def AK.ExactTwoFour : Prop :=
+∃ K, ∀ k ≥ K, ∀ (n : ℕ), 2 * k < n → n < 4 * k → AK.ExactAt n k
+def AK.Kind.Q : AK.Kind → ℕ → ℕ → Prop :=
+fun τ n k =>
+  ∀ d ∈ τ.R,
+    d ≤ τ.j →
+      (∃ e ∉ τ.R, e ≤ τ.j - d ∧ (e = τ.j - d ∨ (↑k - ↑e) / (↑n - ↑τ.j - ↑k + ↑d) * ↑(τ.j - d) ≤ ↑e)) ∧
+        ∃ e ∉ τ.R, e ≤ τ.j - d ∧ ↑e ≤ (↑k - ↑e) / (↑n - ↑τ.j - ↑k + ↑d) * ↑(τ.j - d)
+def AK.Stability : Prop :=
+∀ (ε : ℝ),
+  0 < ε →
+    ∀ (j₀ : ℕ),
+      ∃ η,
+        0 < η ∧
+          ∃ K,
+            ∀ k ≥ K,
+              ∀ (n : ℕ),
+                (2 + ε) * ↑k ≤ ↑n →
+                  ε * ↑n ≤ ↑k →
+                    ∀ (τ : AK.Kind),
+                      τ.j ≤ j₀ →
+                        τ.Q n k →
+                          ∀ (J : Finset (Fin n)),
+                            J.card = τ.j →
+                              ∀ (x : Fin n → ℝ),
+                                0 ≤ ∑ i, x i →
+                                  (KSums.wins k x).card ≤ (AK.fam k τ.R J).card →
+                                    ↑(AK.fam k τ.R J \ KSums.wins k x).card ≤ η * ↑(n.choose k) →
+                                      KSums.wins k x = AK.fam k τ.R J
+def AK.Kind.prob : AK.Kind → ℝ → ℝ :=
+fun τ p => ∑ r ∈ τ.R, ↑(τ.j.choose r) * p ^ r * (1 - p) ^ (τ.j - r)
+def AK.admittedAt : ℝ → Finset AK.Kind :=
+fun p => if p < 2 / 5 then {AK.kT, AK.kM, AK.kZ} else if p = 2 / 5 then {AK.kT, AK.kZ} else {AK.kT, AK.kP, AK.kZ}
+def AK.low : ℝ → ℝ :=
+fun p =>
+  if p < 2 / 5 then min (AK.kT.prob p) (AK.kM.prob p)
+  else if p = 2 / 5 then AK.kT.prob p else min (AK.kP.prob p) (AK.kZ.prob p)
+def AK.BitGap : Prop :=
+∀ δ > 0,
+  ∃ γ > 0,
+    ∀ (p : ℝ),
+      1 / 3 < p →
+        p < 1 / 2 →
+          ∀ (m : ℕ) (a : Fin m → ℝ),
+            KSums.prodP p (KSums.Half p a) < AK.low p + γ →
+              ∃ τ ∈ AK.admittedAt p,
+                ∃ J, J.card = τ.j ∧ (KSums.prodP p fun B => ¬(KSums.Half p a B ↔ (B ∩ J).card ∈ τ.R)) ≤ δ
+def AK.Matched : {n : ℕ} → Finset (Finset (Fin n)) → Prop :=
+fun {n} F => ∃ w, (∀ E ∈ F, 0 ≤ w E) ∧ ∀ (i : Fin n), ∑ E ∈ F with i ∈ E, w E = 1
+def AK.side : ℕ → ℕ → ℕ → ℕ :=
+fun n k s => ⌈↑n * ↑s / ↑k⌉₊ - 1
+def AK.famH : (n : ℕ) → ℕ → ℕ → Finset (Finset (Fin n)) :=
+fun n k s => {E ∈ Finset.powersetCard k Finset.univ | s ≤ {i ∈ E | ↑i < AK.side n k s}.card}
+def AK.AKAt : ℕ → ℕ → Prop :=
+fun n k =>
+  IsGreatest {c | ∃ F ⊆ Finset.powersetCard k Finset.univ, ¬AK.Matched F ∧ F.card = c}
+    ((Finset.Icc 1 k).sup fun s => (AK.famH n k s).card)
+def AK.AKConjecture : Prop :=
+∀ (k n : ℕ), 1 ≤ k → k < n → AK.AKAt n k
+def AK.AKLarge : Prop :=
+∃ K, ∀ k ≥ K, ∀ (n : ℕ), k < n → AK.AKAt n k
+def AK.AKMiddle : Prop :=
+∃ K, ∀ k ≥ K, ∀ (n : ℕ), 4 * k < 3 * n → n < 4 * k → AK.AKAt n k
+def AK.StarExact : ℕ → ℕ → Prop :=
+fun n k =>
+  ∀ (x : Fin n → ℝ),
+    0 ≤ ∑ i, x i →
+      (n - 1).choose (k - 1) ≤ (KSums.wins k x).card ∧
+        ((KSums.wins k x).card = (n - 1).choose (k - 1) → ∃ i, KSums.wins k x = KSums.star k i)
+def AK.StarLarge : Prop :=
+∃ K, ∀ k ≥ K, ∀ (n : ℕ), 4 * k ≤ n → AK.StarExact n k
+def AK.LargestBelow : Prop :=
+∃ K,
+  ∀ k ≥ K,
+    ∀ (n : ℕ),
+      2 * k < n →
+        n < 3 * k →
+          ∀ F ⊆ Finset.powersetCard k Finset.univ,
+            ¬AK.Matched F →
+              (F.card = (Finset.Icc 1 k).sup fun s => (AK.famH n k s).card) →
+                ∃ τ ∈ AK.admitted n k, ∃ J, J.card = τ.j ∧ F = Finset.powersetCard k Finset.univ \ AK.fam k τ.R J
+def Printed.V : (n : ℕ) → ℕ → Set (Fin n → ℝ) :=
+fun n k => {v | (∀ (i : Fin n), v i = 0 ∨ v i = 1) ∧ ∑ i, v i = ↑k}
+def Printed.Indep : {n : ℕ} → Set (Fin n → ℝ) → Prop :=
+fun {n} A => ¬∃ t c, ↑t ⊆ A ∧ (∀ a ∈ t, 0 ≤ c a) ∧ ∑ a ∈ t, c a • a = fun x => 1
+def Printed.Hs : ℕ → ℕ → ℕ → ℕ :=
+fun n k s =>
+  ∑ i ∈ Finset.range (k - s + 1), (⌈↑n * ↑s / ↑k⌉₊ - 1).choose (s + i) * (n - (⌈↑n * ↑s / ↑k⌉₊ - 1)).choose (k - s - i)
+def Printed.Conj1 : ℕ → ℕ → Prop :=
+fun n k =>
+  (∀ A ⊆ Printed.V n k, Printed.Indep A → ∃ s, 1 ≤ s ∧ s ≤ k ∧ A.ncard ≤ Printed.Hs n k s) ∧
+    ∃ A ⊆ Printed.V n k,
+      Printed.Indep A ∧
+        (∃ s, 1 ≤ s ∧ s ≤ k ∧ A.ncard = Printed.Hs n k s) ∧ ∀ (s : ℕ), 1 ≤ s → s ≤ k → Printed.Hs n k s ≤ A.ncard
+def Printed.Conj1Large : Prop :=
+∃ K, ∀ k ≥ K, ∀ (n : ℕ), k < n → Printed.Conj1 n k

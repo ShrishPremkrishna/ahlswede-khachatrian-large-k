@@ -1,0 +1,24 @@
+name = "AKLarge"
+version = "1.0.0"
+defaultTargets = ["AKAll"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc2"
+
+[[lean_lib]]
+name = "KSums"
+
+[[lean_lib]]
+name = "AK"
+
+[[lean_lib]]
+name = "Cert"
+
+[[lean_lib]]
+name = "AKAll"

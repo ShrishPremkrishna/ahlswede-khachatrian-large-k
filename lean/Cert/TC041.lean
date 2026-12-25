@@ -1,0 +1,86 @@
+import Cert.TC040
+
+/-! # The search tree of box C04, part 1, written by `kernel/mklean.py` -/
+
+namespace AK
+
+open KSums
+
+set_option maxRecDepth 100000
+
+noncomputable def aC040 : Tr := tieT% scC04 3 0 "AmBmBCmCABCABCCAAmmmmmmmmmmmm"
+noncomputable def fC040a : Tr × Tr := (tieT% scC04 3 1 "m", tieT% scC04 3 2 "m")
+noncomputable def fC040b : Tr × Tr := (tieT% scC04 3 3 "m", tieT% scC04 3 4 "m")
+noncomputable def fC040c : Tr × Tr := (tieT% scC04 3 5 "m", tieT% scC04 3 6 "m")
+theorem rC040 : qC040.run scC04 [] aC040 [fC040a, fC040b, fC040c] = true := by decide +kernel
+
+noncomputable def aC041 : Tr := tieT% scC04 3 0 "AmBmBCmCABCABCBAAmmmmmmmmmmmm"
+noncomputable def fC041a : Tr × Tr := (tieT% scC04 3 1 "m", tieT% scC04 3 2 "m")
+noncomputable def fC041b : Tr × Tr := (tieT% scC04 3 3 "m", tieT% scC04 3 4 "m")
+noncomputable def fC041c : Tr × Tr := (tieT% scC04 3 5 "m", tieT% scC04 3 6 "m")
+theorem rC041 : qC041.run scC04 [] aC041 [fC041a, fC041b, fC041c] = true := by decide +kernel
+
+noncomputable def aC042 : Tr := tieT% scC04 3 0 "Amm"
+noncomputable def fC042a : Tr × Tr := (tieT% scC04 3 1 "m", tieT% scC04 3 2 "m")
+noncomputable def fC042b : Tr × Tr := (tieT% scC04 3 3 "m", tieT% scC04 3 4 "m")
+noncomputable def fC042c : Tr × Tr := (tieT% scC04 3 5 "m", tieT% scC04 3 6 "m")
+theorem rC042 : qC042.run scC04 [] aC042 [fC042a, fC042b, fC042c] = true := by decide +kernel
+
+noncomputable def aC043 : Tr := tieT% scC04 1 0 "AmAAAAmAmAmmmmm"
+noncomputable def fC043a : Tr × Tr := (tieT% scC04 1 1 "m", tieT% scC04 1 2 "m")
+theorem rC043 : qC043.run scC04 [] aC043 [fC043a] = true := by decide +kernel
+
+noncomputable def aC044 : Tr := tieT% scC04 1 0 "AmAAAAmAmAmmmmm"
+noncomputable def fC044a : Tr × Tr := (tieT% scC04 1 1 "m", tieT% scC04 1 2 "m")
+theorem rC044 : qC044.run scC04 [] aC044 [fC044a] = true := by decide +kernel
+
+noncomputable def aC045 : Tr := tieT% scC04 2 0 "AmAAAAmAmAmmmmm"
+noncomputable def fC045a : Tr × Tr := (tieT% scC04 2 1 "m", tieT% scC04 2 2 "m")
+noncomputable def fC045b : Tr × Tr := (tieT% scC04 2 3 "AmAAAAq0;tAtmAtAtmAmmmAmtmmmmAAmttAmmmmtmAAmtmmmmmm", tieT% scC04 2 4 "m")
+theorem rC045 : qC045.run scC04 [qC044] aC045 [fC045a, fC045b] = true := by decide +kernel
+
+noncomputable def aC046 : Tr := tieT% scC04 3 0 "AmBmBCmCABCABCCAAmmmmmmmmmmmm"
+noncomputable def fC046a : Tr × Tr := (tieT% scC04 3 1 "m", tieT% scC04 3 2 "m")
+noncomputable def fC046b : Tr × Tr := (tieT% scC04 3 3 "m", tieT% scC04 3 4 "m")
+noncomputable def fC046c : Tr × Tr := (tieT% scC04 3 5 "m", tieT% scC04 3 6 "m")
+theorem rC046 : qC046.run scC04 [] aC046 [fC046a, fC046b, fC046c] = true := by decide +kernel
+
+noncomputable def aC047 : Tr := tieT% scC04 3 0 "AmBmBCmCABCABCBAAmmmmmmmmmmmm"
+noncomputable def fC047a : Tr × Tr := (tieT% scC04 3 1 "m", tieT% scC04 3 2 "m")
+noncomputable def fC047b : Tr × Tr := (tieT% scC04 3 3 "m", tieT% scC04 3 4 "m")
+noncomputable def fC047c : Tr × Tr := (tieT% scC04 3 5 "m", tieT% scC04 3 6 "m")
+theorem rC047 : qC047.run scC04 [] aC047 [fC047a, fC047b, fC047c] = true := by decide +kernel
+
+noncomputable def aC048 : Tr := tieT% scC04 2 0 "AmBmBABABBAAmmmmmmmmm"
+noncomputable def fC048a : Tr × Tr := (tieT% scC04 2 1 "m", tieT% scC04 2 2 "m")
+noncomputable def fC048b : Tr × Tr := (tieT% scC04 2 3 "m", tieT% scC04 2 4 "m")
+theorem rC048 : qC048.run scC04 [] aC048 [fC048a, fC048b] = true := by decide +kernel
+
+noncomputable def aC049 : Tr := tieT% scC04 3 0 "AmBmBABABBAAmmmmmmmmm"
+noncomputable def fC049a : Tr × Tr := (tieT% scC04 3 1 "m", tieT% scC04 3 2 "m")
+noncomputable def fC049b : Tr × Tr := (tieT% scC04 3 3 "m", tieT% scC04 3 4 "m")
+noncomputable def fC049c : Tr × Tr := (tieT% scC04 3 5 "AmBmBABABABAq0;mmmmmmmm", tieT% scC04 3 6 "m")
+theorem rC049 : qC049.run scC04 [qC048] aC049 [fC049a, fC049b, fC049c] = true := by decide +kernel
+
+noncomputable def aC0410 : Tr := tieT% scC04 3 0 "AmBmBCmCABCABCBAAmmmmmmmmmmmm"
+noncomputable def fC0410a : Tr × Tr := (tieT% scC04 3 1 "m", tieT% scC04 3 2 "m")
+noncomputable def fC0410b : Tr × Tr := (tieT% scC04 3 3 "m", tieT% scC04 3 4 "m")
+noncomputable def fC0410c : Tr × Tr := (tieT% scC04 3 5 "m", tieT% scC04 3 6 "m")
+theorem rC0410 : qC0410.run scC04 [] aC0410 [fC0410a, fC0410b, fC0410c] = true := by decide +kernel
+
+noncomputable def tC040 : Tr := srch% scC04 nC040 "urttttmtttmmmmtt0mm0tmtmmmt0tmmt2mmt2mm1mm02tmm1mmtt2mmm2m1mmttt0ttttt2mmmmmmmt1m0mmtt2m1mmmm0t2mm1mmt2m0mm2mm0t2tmm1mm02mmmtt2m1mm2m1mmt02mmm2m1mmtt020mm1tmmmt1mm2mm00t2mm2mm1mm2m0mm0t02m1mm2mm20mm0m1mmt0t2mm2mmm2m1mmttt0t2m1mm2m1mmtt1mm2m1mm2tmm1tmm0mm0t2m1mm20mm10mmmt01mm0mm2m1mmt0t20mm10mm0mm20tmmtmm10tmmm0mmt2m1mm2m1mm0t0t22mm1mmm20mm11mmm120mtmm0mm0mtmmt2m1m0mm2m1tmm00mmmtt0tt0m22m1mm10mmmmmt22mm1t1mmm0mtmm2t2mm2m1mm1t2mmm00mmt2mmm0mt2t2m1mmm1t2m1mmm0t0mmmt2mm2mm2m1m0m2m1m0mmttt0m2m1m0m1mmmmmttttmtmmttt0mmmmt0mm0mmttt0tmmm0tm2mmtmm0ttmtmm2mmt2mm01mmmtt0tm1mmt2mm1mm02mm02mmm0t2m1mm2m1mmt2m1mmt2mm0mmttt0t2mm2mmt2m1mm2m1mmt002mmm2m1mm02m0mm02mmmt0t2m1mm20mm10mmm02mmm0t20mm10mmm20mm10mmmt1mm02mmmtt0tt20mm10mm0mmmmt02m1mtmmm02m1tmmmm0mt2t2mmm1m0tmmm0mmttt0m2m0m2mmmmmttttttzmmtmmttmmttmmtmmttttmt1mmm1mmtt0mm1mm1tmm0mmtt1m0mm1mmt1mm1tmmmtttt1m0mm01mmmt01m1mmm1tmt0mmmmmmtttttmtmt1mtm00mmm0tt1mmmmttm11mm00mtm1m0m1tmmt1m0tm1m0mmm0m1tmmttm0m1m1m0tmrmmmm1m0mt10mtmrmmm0trmmmmtrmmmrmmm1m0mtrmmmm1m0tm1m0tm1m0tm10tm0m1mtmrmmmm0ttm10rmmmm0rmmmrmmmrmmmtm10tmrmmmm0trmmmrmmmtmrmmmmmmrmttt0mq0;mmmmttmmmttmmttmmmttttmm1mmt1tmm0mmt1m0mm1m0mmttt1m0mm0mm1tmm0tmmtmmt1tm1mm0tm1mmtmtmm01tm1mmtmmtm1mmtttt1tmm0t10mmmmtm1mm1m0mtmm1mt0mmmt1tmm0mtmmt011mm1mmm1t01mmmm0m1mtmmtt1ttm1mmttmmm0t1t0mmmtm0mmttt1m0mmmmmt0mmtm011mmmmt0mt1t1m0mmmm0mmtt1m0m1mmmmmutttttttzmmmt1mmtmmtt1tm1mmmt10mm0mm11mmmt1t1mm1mmtm0mm10mtmtmm0mtmtmmttt11t0mmm0tmtmmtm0mmt10mm0mm10mm0mm1t01tmmt1mmmt1mm0mm1m0m1tmm0mmt10mt0mm1mm0mtmm01mm1t1mmmm1t1tmm0tm1mmtmmt01tmmtmmt1mmm1m0mt0mmmtt01mm1mm10mm0mm1t0mtmm0mm0tmmttmmmt1t01t1mm1mmtm1mmtt1mmm1mm1t01mmm0mm0t10mmm1mmt0mmmtt011mmm1mtmm010mmm1m0mm10tmmttm1mmm0tm1mmtm1mmt101tmmmtt11mmm11m0mtmmm1mt0mm0m1mm10m1t0mm0mmtmm0mt1mmm11tmm0tmmm01mm1mmttt1t1tm01mmm0tmm0mm1tm01mmm01mm1mmt10mm0mm10tm1mmm00mmm1t10t1mm1m01mmmm01tm0mmmm101mt0mm1mmm0t01tmtmmm1mm10mm01mm0mmt0mmmt10t1mm0mmt1mm0mmt01mmm01mmm100tmmtm11tmt0mmmmm01tmmmm01mmmt10t11mtt0mmmtm0mmttm10mm0mm10mmt0mm0mmttt11m0mm0mmmmmtt1m0mm1mtmmt1mtm0mm1tm1mmmt01t10mm0tmmmt1mm1mm10mmtm0mm11m0mmt0mmt101mmmm101m0m0mmm0mm10ttt1mmmmm1tm0mmt0mmm0tttmmmmtt10mm0mm1m0mm101mmmmt11m0mt0mm0mm10m10mtmtmmm0m0mtmmmmtttttmtmt1tm1mmm1mmttmmtmmtt1tmmmt1mmmt1tmmm1tmmmttt1tm1mmm1t1mm1mmtm1mmt1t0mm1m0mmtm10mmm11tmmt0mm0mmt10mmm1m0mmtt1t01mmm1mm1t0mmm0mm11m0tm1mmtmmt10mmm10mm0mmt11m0mtmm0m1tmmm11mm1mmttt1t1mm1mmt10mmm1mm1t01m1mmm10mtm0mm0tmmtmmt10mm0mm10mm0mmt1t1t0mm1mm01tm0mmmt0mmm1t1mmm0ttt1mmmmm1tmmm1t01mmm0mttmm1mmt0m0mm0tmm1mmt11m0mtm0mm0m1t0mmmtm1m0mmmmutttttttzmmmttm10mmmtm1mmtt1tmmm11mmtmmt1tmmt1mmm10m1mmt1mm0mmttt1t0m1mm1mmt10mmm10mmm11tmmtm0mmt0m1mm1mm1t1tmm0mtmm10tmtmmtmm0tmmtmmtt10mm0mm10mmm10tmmtmm0mtmmtt110mtmtmm0mttm1mmtt0mmmm0m1tmtt1mmmmtmm11m0mm10mmm1t01mm1mm10tmmm0mmt10mmm10mmtmmttt1t10tm1mmm01mmtm1mm10t0mmt1mmmm0tmtmmt1mmmt10tm1mmm00mmm10tmtmmt1mmmt01mmm0tmm1mm1t10m0t1mmmm0mt1mmtm10mmmtt10m1mm0m1m0mmmmt10m0tmmm0mmtt10m1m0mm0m1mmmmmmtttttmttm1mmmttmmtmmtt1mm1tmmmt1tmmtmm1tmmmttt1t1mmmtmm11tmmmtmmt1t1mm1mmtmm1t1mm0tmmm1tmmmtt11tmt0mmmt0mmttmmm1t0mmtmmtmm10mmm1t1mm1mmt1mm1mmttt1t10mm0mm10tmtmmm0mmt10mmm10mm0mm1t10mtm0mm0mmtt0m1mmmmt10mm0mmtt10mm0mmmmmmtttttmtt0tm0mtmmuzmmmmtt0mmt0mmmtm0mmtt0tmmm0tmmtmmt00ttmm0mttmmmtm0mmtm00mmm0t0mm0mmt0mm0mmttt0t0tmmtm0mm0mmt0tmmm0tm0mmm00ttmmmttm0mt0mmmtm0mmt0mtmm0t0mmm0mmt0t00mtmtmm0tmmtmtmm0mmt0tmtmmt0mmmm00ttmmmtmtmm0mmt0t0tmmtmm0t0mmmtm0m0mmtt0tmmmm0tmmtmm0t000ttmtmtm00mmmt0mmtmt0tm0t0t0ummmmummmmummmmm0ummmtm000ttmummmtummmummmmmmmtmtmtm0mtm0mtm0m0m0mttmummmtummmmttm00mmmt0m0mm000t0mmt00mt0mmt0tmummmmt0ummmm0ummmummmmt0ummmm0ummmtm0t0ummmmummmmmmm00u0mtmmmmutm0mmmmtu0mmmmt0t0t0t0tm0t0ummmm0ummmummmmm0ummmtm0tm0ummmmmm0ummmtm0t0t0ummmm0ummmummmmummmmmummmt0mt0t0mt0mt0ummmummm0mummmmmummm0mt0mt0t0mummmmummm0mt0ummmummm0mummmmmmt0ttm0mtmm0mmm00t0mmt0ummmmmttmmm0tmmttm0m0mmt0mummmmm"
+theorem cC040 : scC04.run [] [qC040] tC040 nC040 = true := by decide +kernel
+
+noncomputable def tC041 : Tr := srch% scC04 nC041 "rutttttmmttmmmtttmmtm1mmtt1mmmtm1mmtttt0mm1mmt1mm1m0mmtt11mm0mm01t1mmmmm1tt1mmmttmmm0t0tmmmttmmmttmm1mmtt1tmmt0mmttt0mmmmm1tmm0mmt1tmm0mm1tm1mm0tm1mmmtttt1t1mm1m00mmm0tm10tmmmmm1t1m0mt0mmmt1m0mmm0t0m1mmt10mmmmtt1mmmt1mm1m0mmt1m0mtt1mm11mm0mm1mmtt1m0m1mmmmmmtttttmtmmttmmtmmttt1mmmt1mm0mmttmmtmmtttt1mmmt1mm1mmtt0mm1m0mm1tmmt0mm0mmtt1m0mtmm1mtmm1tmmt0mmtmmtttt0t1mm1mmm1t1mmtmm0tmmtmmtt1m0mm0mmtt0mmmmmmtttttmt0mtmmmtt0mm00mmt0mtmmm0t0tmtmtt0mmmmtmmt0m0tmmm0tmmmt0mmt0tmtt00mmmmmmmuttt1tmmm1tmmmt1tmmm10mmmtt1tmmm1mm1tm1mmtm0mmtttm1mmt1t1mmmm11mm10mmmtt1mt0mmm1mm1tmmtmmttt0t0mmmtm0mm0tmmm0t0tmttmm00mmmtmtmm0t0mtmmmttmmttmmmt0tmtmmmtmtmmt0tmmtmm00tmmtmmt0mm0mmttt0t00tmtmmmm0t0mm0mtm0tm0mmmtm0mmt0tmtmmtmm0tmmtmm00tutm0mmmmttttu0mmmmmmmmtt0mm0tm0mtm00mtmtm0t0mummmummmtm0ummmmmtmmtu0mmmm0mt0t0mmmmmt00mmm0t0tm0mmm0t0mt0mm0t0mtm00mtmummmtm0ummmmummmtm0t0tm0ummmmmummmm0t0m0mttm0m0mtummmummmt0tm0mummmummm0mt0mummmmmummm00tmt0ttm0t0ummmm0ummmummmmummmmummmmmmt0tt0m0mt0mm0ttmmmtm0tm0mmm0mm00mmmtt00t0mt0mt0mt0t0mummmmummmmmmm0tt0ummmm0mtm0mmmmmm0mm0t000mmm0mm00mmt00mmmm0tm0mmt0mmmt0tt00tm0mttm0m0mmt0m00mmmummmm0tmmm0t0t0mt0t0mt0mt0ummmummm0mummmmm0tummmt0m0tummmmmmm0m0mmmm0mtmmt0mm0tm0mtm0mtm0mtm0mtm0mummm00tm0tmt0tmtm0mummmmummmmmmut1mm01mmm1mmt0tmttttmmmmmt0t0mt0mt0mt0mt0mummmummm00mtummmmummm0mt0mt0mummmmmmm00tt0ummmmt0t0mt0mummmmmmmmmmttttt0m0mmmmmmmmt0t0mmtm0m00mmmt0mmt0mtmmm0ttm0m0tmtm0mtm0m0mmmt0tm0mmt0t0mt0m0tm0mtummmummmmummm0tmmummmm0t0mt0mt0mt0mummmmmmm0ttm0tmmmmm0t0mtm00mmm0tm0m0mttm0m0mtummmummmt0mummmummmummmtm0tm0tm0tm0t0ummmmummmmmmmtt0tm0mmm0mtmmmut11tm0mm0tmm0mm1t0mm0tmmm0mtmm11t0mmttt0mmmmm0ttmmmt1mm1mm10tmmtmm0tmmt1mmm1t1tmmtmm0t1mmmmt1tmmmt1m0mm10mmmmmrtttttmtmtmmtt0mm1m0mmt0mm01mmmttt01tmmm0mm11mm0tmmm01tmmtmmt0mm1mmtt01mmm01mmm0t1mm1mmmttt10tmmm0mt1mmm10tm1mmm0tmmtmmt010mtmm0mtmm0mm010mmm0tmttmmmmtt010mm1mmt1m0mmm011m0mmtm10mmmtm1mm0t10t1mm1mmm0mtmm11ttmmm0tmmm10tmmm0mmt0mm1m0mmttt0tt11m0m1mm0m1mmmmt1tmm0mm01t0mmtmmtmtmmtmm0mtt0mm1m0mmttt1m0mmmmmmmtttttmtmmttm1mmtmmttt0mm1mm1tmm0mmtt1m0mm1mm1tmm0mmttt1m0tmmm1m0mmt11mm0tmmtmm01mmtm1mmtt11mm0mt1mmm11mm01mm1mm1tt1mmm1m0mm0ttmm0mmttmm1mmttt0tt11m0m1mm10mmmmm1tmtmtmmtmm0mt1m0mtmmttt1m0mmmmmmmttttttt0ttmtm0mtm0mmt0tmmmmttq0;t0tm0mmmmmmmmttmmt0mmmtttmmt00mmm0mmt0tmmm0tmmtmmttt0tmtmmm0mm0tm00mmmtmtmmt0tt0mmmt0mtmtmmmtmtmmmmtrttttmtmmtttmmtmmtt0mm0mm0mtm0mmttt0m0tmmm00mmtm0mmt0t0mtmmm0tm0mmtm0tmmm00mm0mmtt00mtmmm00mtmm0tmmm0t0mtmmtt0mmmmt0mtmm0tmmtmmttt0tm0mmt0tmmm0mt0mmt0mtmmm00mtmm0mtmmt0t0mm0tmmmt0mm0mm00mttmmtt0m0mtmtmmmmtt0mtmmm0tm0tm0mmmt0mmmt0mtt00mttmmm0t0ttm0mmtr0mm0mmm0mt0m0ttr0mmmmr0mmmmmmmmt0mmmm0ttt0mmmmm0mtmm0mt0tmmttm0tm0mmmt0mtm0mmmttt0mmmmmmtttttttmtm0m0mmt0t0mmmmmmttmmmttmmttmm0mmttt0mm00mmm0tmmt0mm0mmt0tt0mmmmtm0mm0t0mmmmttt0mtmm0tmmtmmt0mm0t0mmtt0mmmm0tmmmtt0mt00tmmmmm0mtmtmmmrtttttmmttm0tmmmtm0mmttmmtm0mmttt0mm0mtmmt0tmmtmm0mmtt0m0mm0mm0tmmtmmttt0t0mmmt0mm0mm0mt0mmt0mmmmmttttttmtm0mmtmmtmtmmttmmtmmttttmm0mmtm0mmtt0mtmmmt0mm0mmttt0tmmm0mtmmmmtrttttmmttmmtmmtttmmmtmmtttmtmmtmmttmmttmmmttttmtttmmmmtmmttmmtmmtttmmtmmttmmtmmtttmtmmttmmtmmttmmmmm"
+theorem cC041 : scC04.run [] [qC045] tC041 nC041 = true := by decide +kernel
+
+noncomputable def tC042 : Tr := srch% scC04 (root true 36) "trp0;utttttmtmt0mm1ttmmm0tmmttm11mm0m0mmrmttt0mq0;mmmmttmmmttmmttmmmttttmm0mmt0tm1mmmt0mm01mmmttt01mmm1m0mm01tmmmtmmt1tm0mm0mtmtmm1tm0mm0mtm0mmtttt0t1mmmtm1mm0mtmm0tm1mmmt0t1mm1m0mmtmmt101mmm0mm01t1mmm1mm0mmtt0t1tm0mmt0mm10m0tt1mmmmmmttt1m10mmmmmmt1mmtm10mmmt1m0mt0t11mmmmm1mmtt0m0mmmmmtttttmtmt1m0mtm1mm1t1mmm0tmmt1tmtm1mm0mttm1mm1tmtm1mm0mt1mmt1m0mtm1mm11mm0m1tm1m0mtm1mm0mt1mm11mtm0mtmrmmm0mt1m0mtmrmmm1trmmmrmmm0tmrmmmrmmmrttttt0mq1;mmmmmmmttttt1mt0mmm1mmmmmtmmttmmtmmtttmmtm1mmtt1tmmm1mtm0mmt1m0mtmm1tmtmm0tmmtmmtttt0t11mm10mmmmtt1mmmtm1mm1m0mt1mm1mmt1mm1mmt1tmtmmtmmt1m0mm01mmmtt1t1mmttt1mmmmm0tmmtmtm1mmt0m1mmtt1m0m1m0mmmmmutttttmtmt1tm0mmmmttmmmtttmm1tmmmt1tmmm1tmmtm0mmttt1tmmm10t1mmmmtmm1tt1mm0mm1tmmt0mmmttmm0tmm1tmmmt1tt1m0mm0mmt1m0mm01mmmt0m1tmmmt0mm0m1mmt10mtm1mm10mm0mm11mm0mmttt1t1mm01mmmt0mm0mm1t10tmmm01mmm01tm1mmmtmmt10m0mm0mm01mmmt10t10tmmmtm1m0mmttt1m1mmmmmtttmmm0tm1mmm0t1mmttmmm1ttm0mmt1mmmtmmt11m0mt1m0mm1mm10mtm1mm0mmmmtttttmtmtmmtmtmmtttmmmtm1mmttt1mm1mmt1mm1tm1mmtmmt1t01mmmt1mm01mmmtt1mmm01mm1mmt11mtmm10mmtm0mm1mmttt1t1mm1mmtm1mm1t0mm01tmtmmmmt0mm0mmt11t0mmt0mmmt0mtmm0tmmm10t1mmtmmtmmtm0mmt11m0m1mm10m0mm0mmmmutttttmttm1mmmttmmmtttmm1tmmmtt1mm1mm1tmmmttt1tmmtmm1tmmmt1t0mmmtmm110mmm0mmtt11t0mmtt0mmmm0mm0m1mm1mm1t0mm1mmtm1mmttt1t10mm0mm01mm1mmt0mm0m1mm1t1t0mm0mm0mmtt10mm0mmmmt1tmmmtt1mmmmmmttttmtmmttmmt1mm1mmttt1mm1mmt1tmmm1tm1mmtmmtt1t1mmtmm1mm1mm1tmmtmmttt1t10mmm10mtmmmt1mm1mm1t0m1mmtt1mmmmt10mmtmmtt1mmmmmmtuttttmtmmtmmttmt1mmmt1mm1tmmtmmttt1mm1mmt1tm1mmm1mmt1tmmtmm1t1mm1tm0mmmtm0mmtttmtmmttmtmmt1mm1mmttt1mm1mmt1mmmt1tmmm1tmmtmmtttttttt0q2;q2;mmmmmtmmttmmtm0tmmmttt0mmm0tmmmt0tmmmmmp1;m"
+theorem cC042 : scC04.run [nC040, nC041] [qC041, qC042, qC043] tC042 (root true 36) = true := by decide +kernel
+
+noncomputable def tC043 : Tr := srch% scC04 nC043 "rrtttttmttm1mm0t1mmmt0tm1tm1mmmm1m0ttmmmt1t1mm1m0mt1mm1m0mt1mmmtm00m1tm0m1tm1mmmm1tm1t1mm1ttm1mmmtm010mtmmm1t1mm1m0tmmtrmmmrmmmtm010mtmrmmmm1tmrmmm0mtmrmmm0mtm1tmtm11mmmm0mtmtm11mmm1m0mtrmttt0mq0;mmmmtttt1m0mrmmmmmmmttt1m0mmmmtm1mmtt1mm1m0tmmmt1m0mt1mmmt1m0mm01m0mmmttt1tmm0m1mm01tm1mmtmmm1tt1mm1m0mm1tmm0mm0tt10mmm1mmt1mm10mmmt1m0mm01tmmmmt1tt1m0mm1mm01mtmmm0tt10mmm01mmm10mm0mmt1tmm0tmmmt1m0m0mm1m0mm1t1m0mmt1m0mm1mm0t10mm0mtmmtt1mmmmt1tmm0tm1mmtmm01tm1mmtmmmttt1t1mm1m0mm0t0mm0mmt1tmm0tmmt1mmm1m0m1tmmm1t1m0mm1m0mm0t1m0mm10mmm1tmmt0mmmt1t11mm0mtm1mm1tmm0tmmtmm01t0mm0tmmtmm0tmmttm1mmm1tmtmm0mm1t1m0mtm1mmtt1m0m1mmmm0t10mt0mm0m1mm0mmtt10m1mm0m1mmmmt1m0tmmm1tm1mm01mmmtt1m0mt1t1m0mm1m0mm0tm1mmt1mm1mm1tttt1mmmmmm0tttt1mmmmmmm1m0mt1m0mtm1m0mmtttt1m0m1mmmmmmmtttttmttm1m0mmt1t1m0mmt1m0mmm0mt1m0mm1tm1m0mm0mtm1m0mmrttttt02m1mmq1;2m1mm1mmmmmmmttttt1m0mt1mmmmmmm1tmmt0mm0mmttt1mmm1mmtt1m0mm1mm1mmttt1m0mm1m0mm1ttm1mmt1mm1mmt01mm0mm0tm0mm1mmt1t01mmm01tmmmm0tt1mmm10mm0mmt1mmt1mm1m0mm01t0mtm0mmtt1m0mmm1mmt10mmt0mm0mmtt10mm0mmmmtt1m0mm1mm1tm1mmt0mm0mtmmttt1t1mm1mm0tm0mmt1tmm0t0m1mmmtm1mm0mt1m0mmt1mmm1t1mm1m0mm0t1mm1mmtm1mmt1t1m0tm1mmm0t1m1mmmm001tmmttm0mmtmmt1mmm1tmmt0mm0mm1t1m0m0mmtt1m0mmmm0t10mm0m0mmtt10mm0m1mmmmt1m0mm01tmmmmt1m0mt011tmmmt1mmtttt1mmmmmmtmmt1m0m0ttmmmmtttt1m0m1m0mmmmmmmttttmmttmmtmmttt0mm00mmm00tmt0t0mmmmmtmtmmtmmttt0t00mmmmmm00mmm0t0mm00mmmmttt00t0tmmmt00m0mmmmtmmmt00t00mtmmmmmmmmmutttttmtmtt0mm010mmm1mmrttttt0q2;q3;mmmmmmmtttttt0mmmmmmmtmmttmmtmmtttmmt0mm0mmtt0mm01mmmt0tm11mmm1mm01tm0mmmtmtmmtttt0t1m10mmmmtm1mm1m0mt0mm0mmt1mm0mmt1tmmtmmt01mmm1tm0mm0mmtt11tmm0ttmmmm0t10mtm1mmmtttmmmmtmm0mt1mmtt1mmmmmtttmtmmttmmttm1mmt1mm1m0m1mmttttt1m0mm1m0mm1m0mt0mmmtm1mmt1tmmtmmt1m0mm1m0mmtt1t1mmtmmt0mm0m1mmt1m0mmtt1m0m1mmmmmutttttmtmt1t0mmt0mmmmmtmtmmttmmtmmttt1mm10mmm1ttm0mm1mtm0mmtmmt1t1mtmm1tmm0mmttm0mmt1mmmt11mm10mmm11mmmttt1t1mm1mmtm1mm1t0mm01mmmt1mm0mmt1t1tmm0mm1t1mmm0ttmmmmt0mm10m0tmmmmt11m0m1mm10mtmm0mtmmmmttttmmttmmtmmtt1mmtm10mmmt1t1mm1m0mmtm0mmt11m0m1mm10mmm1mmttt1t1mmmtmm10tm1mmmtm0mmt11ttmmtmmt0mm0mm01tmtmmmtmmt11m0mm10mmmmmutttttmtmmtmmtttmmmtmmttt1mm1mmt1mm11mmtmmtt1tmm1mm1mm1tmmmttt1t0mm1mmtm1mm1t0m1mmtt1mmmmt10mmmtt0mmmmmmttttmmtmmtttmmt1mm1mmtt1tmttmmmm1mm1tmmmttt1tm1mmtmm11tmtmmtmmtmtmmmmtttttmttmmmttmmmtttmmt0mmmt0mmmtt0tmmmt0tmmmmt0mm00mmtmmmrutttttmtmmtmmttmmtmmttttmmt1mm1mmtt1m0mmm1tmmmtt1m0mm1mmt1mm1mmtttt1m0mmt01mmm1m0mmt1m0mmtt1m0mmmmmmtttttmtmmtmmttmmtmmtttmtmmttm0mmt0mmmtt1m0mmmt1mmtmmtttt0mm1mtm0mmt1m0mmtt0mmmmmmttttmtmtmtmmtt0tmmmttmmmt0mm0mmtt0t0mmt0tmmm0tttmmmmmtmtm0mmt0tt0mmmmtt00mmmmm00mm0mmt0t0mm0mmtm0mm0tt0mm0tmmmt0mmt0mmm0t0mm0mmmmutttttmtmmtmmttmmtmmtttmtmmttm1mmt1mmmtt0mmmt1mmtmmtttt1mm01mmmt0mmtt1m0mmmmmmttttmtmtmmttmmmtttmmtm1m0mmtt0mmmtm1mmttttm1mmt1m0mmtt1m0mmmmmmtttttmtmmttmmmtt0ttmmmtmtmmtt0mmmmt0mm0mmtt0ttmm0tmtmmtmmtmmtt0t0mmmt0mmmm0mmt0t0mm0mmtm0mm00tmmtm0mtmmt0mm0tmtmmmmtrttttmmtmt0mtmmmttm0mmt0mm0mmttt0m0mtmm0mm0tmmtmmt0mt0mm0mmmttttmtmmtttmmmtm0mmtttmmtmmtm0tmmmttt0mtmmm0tmmtmmtt0mm0mtmtmmmttttmmtmtmmtttmmmtmmtttmmmmm"
+theorem cC043 : scC04.run [] [qC046, qC047, qC049, qC0410] tC043 nC043 = true := by decide +kernel
+
+noncomputable def tC044 : Tr := srch% scC04 (root false 36) "tp0;m"
+theorem cC044 : scC04.run [nC043] [] tC044 (root false 36) = true := by decide +kernel
+
+end AK

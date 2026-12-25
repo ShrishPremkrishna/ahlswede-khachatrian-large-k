@@ -1,0 +1,107 @@
+AK.starLarge : AK.StarLarge
+'AK.starLarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.exactThree : ∀ k ≥ 1, AK.ExactAt (3 * k) k
+'AK.exactThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.stable : AK.Stability
+'AK.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.bitGap_of : AK.Closed → AK.BitGap
+'AK.bitGap_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.exactTwoFour_of : AK.Closed → AK.ExactTwoFour
+'AK.exactTwoFour_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.largestBelow_of : AK.Closed → AK.LargestBelow
+'AK.largestBelow_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.akLarge_of : AK.Closed → AK.AKLarge
+'AK.akLarge_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+def AK.Closed : Prop :=
+∃ κ > 0,
+  ∀ (p : ℝ),
+    1 / 3 < p → p < 1 / 2 → ∀ (l : List ℝ), AK.low p + κ < KSums.pr p l 0 ∨ ∃ τ ∈ AK.admittedAt p, AK.InZone p κ τ l
+def AK.InZone : ℝ → ℝ → AK.Kind → List ℝ → Prop :=
+fun p κ τ l =>
+  ∃ a r H θ lam s G,
+    l.Perm (List.ofFn a ++ r) ∧
+      0 < H ∧
+        KSums.sq2 r ≤ s * H ^ 2 ∧
+          G.Nonempty ∧
+            (∀ A ∈ G, A.card ∉ τ.R) ∧
+              (∀ (A : Finset (Fin τ.j)), A.card ∈ τ.R → θ * H ≤ KSums.off p a A) ∧
+                (∀ A ∈ G, -(lam * H) ≤ KSums.off p a A) ∧ AK.ZoneOK p κ θ lam s (τ.prob p / AK.patP p G)
+def AK.ZoneOK : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun p κ θ lam s ρ =>
+  0 < θ ∧
+    0 ≤ s ∧
+      -θ < lam ∧
+        0 < KSums.bb p * θ - lam ∧
+          KSums.cC p * (ρ * (p * (1 - p) * s / (p * (1 - p) * s + θ ^ 2))) + KSums.cD p * √ρ + κ ≤
+            (KSums.bb p * θ - lam) ^ 2 / ((KSums.bb p * θ - lam) ^ 2 + s * (KSums.bb p * (1 - KSums.bb p)))
+def AK.patP : ℝ → {j : ℕ} → Finset (Finset (Fin j)) → ℝ :=
+fun p {j} G => ∑ A ∈ G, p ^ A.card * (1 - p) ^ (j - A.card)
+def KSums.pr : ℝ → List ℝ → ℝ → ℝ :=
+fun p l z => KSums.ex p (fun y => if 0 ≤ y then 1 else 0) l z
+def KSums.off : ℝ → {k : ℕ} → (Fin k → ℝ) → Finset (Fin k) → ℝ :=
+fun p {k} a m => ∑ i ∈ m, a i - p * ∑ i, a i
+@AK.star_step : ∀ {n k : ℕ}, 1 ≤ k → 2 * k ≤ n → KSums.StarBound (n - k) k → KSums.StarBound n k
+'AK.star_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.exact_step : ∀ {n k : ℕ}, 1 ≤ k → 3 * k ≤ n → AK.StarExact (n - k) k → AK.StarExact n k
+'AK.exact_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.star_many : ∀ {n k : ℕ}, 1 ≤ k → 4 * k ^ 3 + 3 * k ^ 2 ≤ n → KSums.StarBound n k
+'AK.star_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.low_gap : ∀ {δ : ℝ},
+  0 < δ →
+    ∃ γ > 0,
+      ∀ (p : ℝ),
+        6 / 25 ≤ p →
+          p ≤ 1 / 4 →
+            ∀ (l : List ℝ), KSums.pr p l 0 < p + γ → ∃ w r, l.Perm (w :: r) ∧ 1 - δ ≤ KSums.pr p r ((1 - p) * w)
+'KSums.low_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.stability : ∀ {ε : ℝ},
+  0 < ε →
+    ε ≤ 1 / 2 →
+      ∀ (j₀ : ℕ),
+        ∃ η > 0,
+          ∃ K,
+            ∀ k ≥ K,
+              ∀ (n : ℕ),
+                (2 + ε) * ↑k ≤ ↑n →
+                  ε * ↑n ≤ ↑k →
+                    ∀ (τ : AK.Kind),
+                      τ.j ≤ j₀ →
+                        τ.Q n k →
+                          ∀ (J : Finset (Fin n)),
+                            J.card = τ.j →
+                              ∀ (x : Fin n → ℝ),
+                                0 ≤ ∑ i, x i →
+                                  (KSums.wins k x).card ≤ (AK.fam k τ.R J).card →
+                                    (KSums.dens k fun S => ¬0 ≤ ∑ i ∈ S, x i ∧ (S ∩ J).card ∈ τ.R) ≤ η →
+                                      KSums.wins k x = AK.fam k τ.R J
+'AK.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.InZone.gap : ∀ {κ δ : ℝ},
+  0 < κ →
+    0 < δ →
+      ∃ η > 0,
+        ∀ (p : ℝ),
+          1 / 3 < p →
+            p < 1 / 2 →
+              ∀ (τ : AK.Kind) (l : List ℝ),
+                τ.j ≤ 5 →
+                  AK.InZone p κ τ l →
+                    KSums.pr p l 0 < τ.prob p + η → ∃ a r, l.Perm (List.ofFn a ++ r) ∧ AK.bad p τ a r ≤ δ
+'AK.InZone.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.ak_of_enough : ∀ {n k : ℕ}, 1 ≤ k → 1 ≤ n → AK.Enough n k → AK.AKAt n k
+'AK.ak_of_enough' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.closed_of_chains : ∀ {a b c d e f : ℕ},
+  AK.Chain 0 a b →
+    AK.Chain 1 c d →
+      AK.Chain 2 e f →
+        3 * a ≤ KSums.SS →
+          2 * KSums.SS ≤ 5 * b →
+            5 * c ≤ 2 * KSums.SS → 2 * KSums.SS ≤ 5 * d → 5 * e ≤ 2 * KSums.SS → KSums.SS ≤ 2 * f → AK.Closed
+'AK.closed_of_chains' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.exactMinimum : KSums.ExactMinimum (1 / 3)
+'KSums.exactMinimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.threshold : KSums.Threshold
+'KSums.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.theoremA : KSums.TheoremA (1 / 3)
+'KSums.theoremA' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.theoremABound : KSums.TheoremABound (1 / 3)
+'KSums.theoremABound' depends on axioms: [propext, Classical.choice, Quot.sound]

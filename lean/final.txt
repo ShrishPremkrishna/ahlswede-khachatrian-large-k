@@ -1,0 +1,164 @@
+AK.closed : AK.Closed
+'AK.closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.starLarge : AK.StarLarge
+'AK.starLarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.exactThree : ∀ k ≥ 1, AK.ExactAt (3 * k) k
+'AK.exactThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.stable : AK.Stability
+'AK.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.bitGapAll : AK.BitGap
+'AK.bitGapAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.exactTwoFourAll : AK.ExactTwoFour
+'AK.exactTwoFourAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.largestBelowAll : AK.LargestBelow
+'AK.largestBelowAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.akLargeAll : AK.AKLarge
+'AK.akLargeAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.low_le_half : ∀ (p : ℝ), 1 / 3 < p → p < 1 / 2 → ∀ (m : ℕ) (a : Fin m → ℝ), AK.low p ≤ KSums.prodP p (KSums.Half p a)
+'AK.low_le_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.side_pos : ∀ {n k : ℕ}, 1 ≤ k → k < n → ∀ {s : ℕ}, 1 ≤ s → 1 ≤ AK.side n k s
+'AK.side_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.side_unique : ∀ {n k : ℕ},
+  1 ≤ k → k < n → ∀ {s : ℕ}, 1 ≤ s → ∀ (j : ℕ), j = AK.side n k s ↔ j * k < n * s ∧ n * s ≤ (j + 1) * k
+'AK.side_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.compl_famH_few : ∀ {n k : ℕ} (s : ℕ),
+  Finset.powersetCard k Finset.univ \ AK.famH n k s = AK.fam k (Finset.range s) {i | ↑i < AK.side n k s}
+'AK.compl_famH_few' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.compl_famH_many : ∀ {n k : ℕ},
+  1 ≤ k →
+    k < n →
+      ∀ {s : ℕ},
+        1 ≤ s →
+          s ≤ k →
+            Finset.powersetCard k Finset.univ \ AK.famH n k s =
+                {E ∈ Finset.powersetCard k Finset.univ | k - s < (E ∩ {i | AK.side n k s ≤ ↑i}).card} ∧
+              IsLeast {j | n * (k - s) < j * k} {i | AK.side n k s ≤ ↑i}.card
+'AK.compl_famH_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.compl_famH_wins : ∀ {n k : ℕ},
+  1 ≤ k →
+    k < n →
+      ∀ {s : ℕ}, 1 ≤ s → s ≤ k → ∃ x, ∑ i, x i = 0 ∧ Finset.powersetCard k Finset.univ \ AK.famH n k s = KSums.wins k x
+'AK.compl_famH_wins' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.admitted_compl : ∀ {n k : ℕ},
+  1 ≤ k →
+    2 * k < n →
+      n < 4 * k →
+        ∀ {τ : AK.Kind},
+          τ ∈ AK.admitted n k →
+            ∀ {J : Finset (Fin n)},
+              J.card = τ.j →
+                ∃ s ∈ Finset.Icc 1 k,
+                  ∃ σ,
+                    Finset.image (fun E => Finset.map (Equiv.toEmbedding σ) E) (AK.fam k τ.R J) =
+                      Finset.powersetCard k Finset.univ \ AK.famH n k s
+'AK.admitted_compl' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.star_compl : ∀ {n k : ℕ},
+  1 ≤ k →
+    k < n →
+      ∀ (i : Fin n),
+        ∃ s ∈ Finset.Icc 1 k,
+          ∃ σ,
+            Finset.image (fun E => Finset.map (Equiv.toEmbedding σ) E) (KSums.star k i) =
+              Finset.powersetCard k Finset.univ \ AK.famH n k s
+'AK.star_compl' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.star_attained : ∀ {n k : ℕ}, 1 ≤ k → k < n → ∀ (i : Fin n), ∃ x, ∑ i, x i = 0 ∧ KSums.wins k x = KSums.star k i
+'AK.star_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.card_star : ∀ {n k : ℕ}, 1 ≤ k → ∀ (i : Fin n), (KSums.star k i).card = (n - 1).choose (k - 1)
+'AK.card_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.star_least : ∃ K,
+  ∀ k ≥ K, ∀ (n : ℕ), 4 * k ≤ n → IsLeast {c | ∃ x, 0 ≤ ∑ i, x i ∧ (KSums.wins k x).card = c} ((n - 1).choose (k - 1))
+'AK.star_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.Q_side : ∀ {n k : ℕ},
+  2 * k ≤ n →
+    1 ≤ k → ∀ {s : ℕ}, 1 ≤ s → s ≤ k → AK.side n k s < n - k → { j := AK.side n k s, R := Finset.range s }.Q n k
+'AK.Q_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.Q_iff : ∀ {n k : ℕ},
+  2 * k ≤ n → ∀ {s j : ℕ}, 1 ≤ s → s ≤ k → j < n - k → ({ j := j, R := Finset.range s }.Q n k ↔ n * s ≤ (j + 1) * k)
+'AK.Q_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.side_iff_Q : ∀ {n k : ℕ},
+  2 * k ≤ n →
+    ∀ {s j : ℕ}, 1 ≤ s → s ≤ k → j < n - k → (j = AK.side n k s ↔ { j := j, R := Finset.range s }.Q n k ∧ j * k < n * s)
+'AK.side_iff_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.card_lt_of_wins : ∀ {n k s : ℕ} {J : Finset (Fin n)},
+  s ≤ k →
+    s ≤ J.card →
+      k - s ≤ n - J.card →
+        ∀ {c d : ℝ},
+          0 < c →
+            (∑ i, if i ∈ J then -c else d) = 0 →
+              (KSums.wins k fun i => if i ∈ J then -c else d) = AK.fam k (Finset.range s) J → J.card * k < n * s
+'AK.card_lt_of_wins' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.wins_neg : ∀ {n k : ℕ},
+  1 ≤ n →
+    ∀ (J : Finset (Fin n)) {c d : ℝ},
+      0 < c →
+        (∑ i, if i ∈ J then -c else d) = 0 →
+          ∀ {E : Finset (Fin n)}, E.card = k → ((0 ≤ ∑ i ∈ E, if i ∈ J then -c else d) ↔ (E ∩ J).card * n ≤ k * J.card)
+'AK.wins_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.wins_pos : ∀ {n k : ℕ},
+  1 ≤ n →
+    ∀ (J : Finset (Fin n)) {c d : ℝ},
+      0 < c →
+        (∑ i, if i ∈ J then c else d) = 0 →
+          ∀ {E : Finset (Fin n)}, E.card = k → ((0 ≤ ∑ i ∈ E, if i ∈ J then c else d) ↔ k * J.card ≤ (E ∩ J).card * n)
+'AK.wins_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.five_neg : ∀ {n k : ℕ} {J : Finset (Fin n)},
+  J.card = 5 →
+    ∀ {c d : ℝ},
+      0 < c →
+        (∑ i, if i ∈ J then -c else d) = 0 →
+          ∀ {E : Finset (Fin n)},
+            E.card = k →
+              (2 * n = 5 * k → ((0 ≤ ∑ i ∈ E, if i ∈ J then -c else d) ↔ (E ∩ J).card ≤ 2)) ∧
+                (5 * k < 2 * n → 2 * n < 6 * k → ((0 ≤ ∑ i ∈ E, if i ∈ J then -c else d) ↔ (E ∩ J).card ≤ 1))
+'AK.five_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.five_pos : ∀ {n k : ℕ} {J : Finset (Fin n)},
+  J.card = 5 →
+    ∀ {c d : ℝ},
+      0 < c →
+        (∑ i, if i ∈ J then c else d) = 0 →
+          ∀ {E : Finset (Fin n)},
+            E.card = k →
+              (2 * n = 5 * k → ((0 ≤ ∑ i ∈ E, if i ∈ J then c else d) ↔ 2 ≤ (E ∩ J).card)) ∧
+                (4 * k < 2 * n → 2 * n < 5 * k → ((0 ≤ ∑ i ∈ E, if i ∈ J then c else d) ↔ 3 ≤ (E ∩ J).card))
+'AK.five_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.wins_centred : ∀ {n k : ℕ},
+  1 ≤ n →
+    ∀ (x : Fin n → ℝ),
+      ∑ i, (x i - (∑ j, x j) / ↑n) = 0 ∧ (0 ≤ ∑ i, x i → (KSums.wins k fun i => x i - (∑ j, x j) / ↑n) ⊆ KSums.wins k x)
+'AK.wins_centred' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.least_total_zero : ∀ {n k : ℕ},
+  1 ≤ n →
+    ∀ (m : ℕ),
+      IsLeast {c | ∃ x, ∑ i, x i = 0 ∧ (KSums.wins k x).card = c} m ↔
+        IsLeast {c | ∃ x, 0 ≤ ∑ i, x i ∧ (KSums.wins k x).card = c} m
+'AK.least_total_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.ak_iff : ∀ {n k : ℕ},
+  1 ≤ k →
+    k < n →
+      (AK.AKAt n k ↔
+        ∃ s ∈ Finset.Icc 1 k,
+          ∀ (x : Fin n → ℝ),
+            ∑ i, x i = 0 → (Finset.powersetCard k Finset.univ \ AK.famH n k s).card ≤ (KSums.wins k x).card)
+'AK.ak_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.ak_mirror : ∀ {n k : ℕ}, 1 ≤ k → k < n → n ≤ 2 * k → AK.AKAt n (n - k) → AK.AKAt n k
+'AK.ak_mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Printed.conj1_of_AKAt : ∀ {n k : ℕ}, 1 ≤ k → 1 ≤ n → AK.AKAt n k → Printed.Conj1 n k
+'Printed.conj1_of_AKAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+Printed.conj1_large : Printed.Conj1Large
+'Printed.conj1_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+AK.largest_converse : ∃ K,
+  ∀ k ≥ K,
+    ∀ (n : ℕ),
+      2 * k < n →
+        n < 3 * k →
+          ∀ τ ∈ AK.admitted n k,
+            ∀ (J : Finset (Fin n)),
+              J.card = τ.j →
+                (AK.fam k τ.R J).card = AK.least n k →
+                  ¬AK.Matched (Finset.powersetCard k Finset.univ \ AK.fam k τ.R J) ∧
+                    (Finset.powersetCard k Finset.univ \ AK.fam k τ.R J).card =
+                      (Finset.Icc 1 k).sup fun s => (AK.famH n k s).card
+'AK.largest_converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AK.admitted_Q : ∀ {n k : ℕ}, 6 ≤ k → 2 * k < n → n < 4 * k → ∀ τ ∈ AK.admitted n k, τ.Q n k
+'AK.admitted_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
